@@ -213,7 +213,7 @@ html,body,.scr{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0;display
 <div>
 <div class="endT rise">انتهت المسابقة</div>
 <p style="font-size:clamp(19px,2.8vh,28px);margin:1.4vh 0 2.4vh;color:var(--brown2)" class="rise" id="endSub">شكرا لكم. سلّموا أوراق الإجابة للتصحيح.</p>
-<div class="rise" style="animation-delay:.25s;display:flex;gap:12px;flex-wrap:wrap"><button class="pri" id="toResults" style="font-size:19px;min-height:56px">عرض النتائج</button><button id="toReview">مراجعة الإجابات</button></div>
+<div class="rise" style="animation-delay:.25s;display:flex;gap:12px;flex-wrap:wrap"><button class="pri" id="toResults" style="font-size:19px;min-height:56px">عرض النتائج</button><button id="toReview">مراجعة الإجابات</button><button id="newComp">ابدأ من جديد</button></div>
 <div class="recv" id="recv"></div>
 </div>
 <div class="card qrcard rise" style="animation-delay:.4s">
@@ -392,6 +392,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 <button data-c="results">عرض النتائج</button>
 <button data-c="winner">إعلان الفائز</button>
 <button data-c="welcome">شاشة الترحيب</button>
+<button data-c="restart">مسابقة جديدة من البداية</button>
 </div><p class="note" id="cmdMsg" style="margin-bottom:0">الأوامر تصل لشاشة العرض خلال ثانية أو اثنتين. ملء الشاشة يحتاج نقرة واحدة على لابتوب العرض نفسه.</p></div>
 </div>
 
@@ -749,6 +750,7 @@ function runCmd(c){if(!isDisplay)return;
  else if(c==='results'){$('#dlg').classList.remove('on');show('results')}
  else if(c==='winner'){$('#dlg').classList.remove('on');winReveal()}
  else if(c==='draw'){$('#dlg').classList.remove('on');showDraw(true)}
+ else if(c==='restart'){$('#dlg').classList.remove('on');restartComp(true)}
  else if(c==='welcome'){cancelAnimationFrame(raf);phase='idle';$('#pause').classList.remove('on');$('#trans').classList.remove('on');show('welcome')}}
 async function sendCmd(c,msgEl){if(!db){msgEl.textContent='الاتصال غير متاح. افتح الصفحة وأنت مسجّل الدخول.';return}
  try{await db.doc('session/cmd').set({c,id:Math.random().toString(36).slice(2),at:Date.now()});msgEl.textContent='أُرسل الأمر إلى شاشة العرض.'}catch(e){msgEl.textContent='تعذّر إرسال الأمر. تأكد من صلاحية الإدارة.'}}
@@ -757,7 +759,12 @@ async function sendCmd(c,msgEl){if(!db){msgEl.textContent='الاتصال غير
 function qrSvg(el){if(!el)return;const url=gradeLink();try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){el.innerHTML='<div style="color:#4a2d1b;font-weight:700;text-align:center;padding:10px">افتح رابط التصحيح من الجوال</div>'}}
 function drawRecv(){qrSvg($('#qr'));$('#qrUrl').textContent=gradeLink();
  $('#recv').innerHTML=Array.from({length:cfg.n},(_,i)=>{const r=results[i+1],nm=((cfg.names||[])[i]||'').trim();return '<div class="rv'+(r?' got':'')+'"><b>'+(i+1)+'</b><span>'+esc(nm||'المجموعة')+' · '+(r?'وصلت ✓':'بالانتظار')+'</span></div>'}).join('')}
-$('#toResults').onclick=()=>show('results');$('#resBack').onclick=()=>show(session.state==='ended'?'end':(isDisplay?'welcome':'hub'));
+$('#toResults').onclick=()=>show('results');
+async function clearAll(){if(db){for(const g of Object.keys(results)){try{await db.doc('results/g'+g).delete()}catch(e){}}}results={};store.set('results',results)}
+async function restartComp(confirmed){if(!confirmed&&!(await ask('بدء مسابقة جديدة من البداية؟ ستُمسح الدرجات المرصودة من المسابقة السابقة.')))return;
+ cancelAnimationFrame(raf);phase='idle';paused=false;idx=0;$('#pause').classList.remove('on');$('#trans').classList.remove('on');cancelAnimationFrame(confRaf);clearInterval(drumIv);
+ await clearAll();session=Object.assign(session,{state:'idle',idx:0,count:Q.length});setSession({});show('welcome');onResults()}
+$('#newComp').onclick=()=>restartComp(false);$('#resBack').onclick=()=>show(session.state==='ended'?'end':(isDisplay?'welcome':'hub'));
 function ranking(){return Array.from({length:cfg.n},(_,i)=>({g:i+1,r:results[i+1]})).sort((a,b)=>(b.r?b.r.score:-1)-(a.r?a.r.score:-1)||a.g-b.g)}
 function drawBoard(){const rk=ranking(),T=tot(),done=rk.filter(x=>x.r).length,B=$('#board');
  $('#resNote').textContent=done?('وصلت '+done+' من '+cfg.n+' أوراق · الدرجة من '+T):'بانتظار تصحيح الأوراق…';
@@ -837,7 +844,8 @@ function selTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)selTab(b.dataset.t)};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;const el=b.closest('.pane')&&b.closest('#p-res')?$('#resMsg'):$('#cmdMsg');
  if(c==='start'&&session.state!=='idle'&&session.state!=='ended'&&!(await ask('المسابقة جارية الآن. هل تبدأ من السؤال الأول من جديد؟')))return;
- if(c==='end'&&!(await ask('إنهاء المسابقة على شاشة العرض الآن؟')))return;sendCmd(c,el)});
+ if(c==='end'&&!(await ask('إنهاء المسابقة على شاشة العرض الآن؟')))return;
+ if(c==='restart'&&!(await ask('بدء مسابقة جديدة من البداية؟ ستُمسح الدرجات المرصودة وترجع الشاشة للترحيب.')))return;sendCmd(c,el)});
 /* live status */
 let lvTimer=0;
 function drawLive(){clearInterval(lvTimer);const s=session,lab={idle:'المسابقة لم تبدأ',running:'المسابقة جارية',paused:'متوقفة مؤقتا',ended:'انتهت المسابقة'};
