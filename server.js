@@ -35,6 +35,13 @@ function persist() {
 }
 
 const DEFAULT_Q = JSON.parse(fs.readFileSync(path.join(ROOT, 'questions.json'), 'utf8'));
+// seed the staff roster once from the decrypted staff.json, if present
+try {
+  if (!db['config/staff']) {
+    const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'staff.json'), 'utf8'));
+    if (Array.isArray(list) && list.length) { db['config/staff'] = { mode: 'names', list }; persist(); }
+  }
+} catch (e) { /* no roster file */ }
 const PAGE = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
 const STUB_Q = DEFAULT_Q.map((q, i) => ({ n: i + 1, q: '', o: ['', '', '', ''], a: 0, ref: '', sec: '' }));
 
@@ -53,8 +60,8 @@ function roleOf(req) {
 }
 const setKey = (res, k) => res.setHeader('Set-Cookie', 'hk=' + encodeURIComponent(k) + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + 60 * 60 * 24 * 60);
 
-const validPath = p => typeof p === 'string' && /^(config\/(main|logo|draw)|bank\/main|session\/(main|cmd)|results\/g\d{1,2})$/.test(p);
-const canRead = (role, p) => role !== 'none' || !(p.startsWith('bank/') || p === 'config/draw');
+const validPath = p => typeof p === 'string' && /^(config\/(main|logo|draw|staff)|bank\/main|session\/(main|cmd)|results\/g\d{1,2})$/.test(p);
+const canRead = (role, p) => role !== 'none' || !(p.startsWith('bank/') || p === 'config/draw' || p === 'config/staff');
 const canWrite = (role, p) => role === 'admin' || (role === 'grader' && p.startsWith('results/'));
 
 // ---------- live events ----------
@@ -76,7 +83,7 @@ function send(res, code, body, type, req) {
   res.end(buf);
 }
 const STATIC = {};
-[['/logo.webp', 'public/logo.webp', 'image/webp'], ['/vendor/jspdf.umd.min.js', 'public/vendor/jspdf.umd.min.js', 'application/javascript; charset=utf-8'], ['/vendor/qrcode.js', 'public/vendor/qrcode.js', 'application/javascript; charset=utf-8']].forEach(([u, f, ty]) => {
+[['/logo.webp', 'public/logo.webp', 'image/webp'], ['/vendor/jspdf.umd.min.js', 'public/vendor/jspdf.umd.min.js', 'application/javascript; charset=utf-8'], ['/vendor/qrcode.js', 'public/vendor/qrcode.js', 'application/javascript; charset=utf-8'], ['/vendor/xlsx.full.min.js', 'public/vendor/xlsx.full.min.js', 'application/javascript; charset=utf-8']].forEach(([u, f, ty]) => {
   const raw = fs.readFileSync(path.join(ROOT, f));
   STATIC[u] = { raw, gz: ty.startsWith('image') ? null : zlib.gzipSync(raw), ty };
 });

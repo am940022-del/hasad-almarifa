@@ -2,3 +2,5 @@ questions.json
 data/
 node_modules/
 questions.tmp
+staff.json
+staff.tmp
