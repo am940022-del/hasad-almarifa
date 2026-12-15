@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const ROOT = __dirname;
 const DATA = process.env.HM_DATA || path.join(ROOT, 'data');
@@ -67,10 +68,18 @@ function broadcast(p, d) {
 setInterval(() => { for (const c of clients) c.res.write(': ping\n\n'); }, 25000);
 
 // ---------- http ----------
-function send(res, code, body, type) {
-  res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.end(typeof body === 'string' ? body : JSON.stringify(body));
+function send(res, code, body, type, req) {
+  let buf = Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+  const h = { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  if (req && buf.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { buf = zlib.gzipSync(buf); h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }
+  res.writeHead(code, h);
+  res.end(buf);
 }
+const STATIC = {};
+[['/logo.webp', 'public/logo.webp', 'image/webp'], ['/vendor/jspdf.umd.min.js', 'public/vendor/jspdf.umd.min.js', 'application/javascript; charset=utf-8'], ['/vendor/qrcode.js', 'public/vendor/qrcode.js', 'application/javascript; charset=utf-8']].forEach(([u, f, ty]) => {
+  const raw = fs.readFileSync(path.join(ROOT, f));
+  STATIC[u] = { raw, gz: ty.startsWith('image') ? null : zlib.gzipSync(raw), ty };
+});
 function readBody(req, cb) {
   let n = 0; const parts = [];
   req.on('data', ch => { n += ch.length; if (n > 3e6) { req.destroy(); return; } parts.push(ch); });
@@ -84,7 +93,13 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
   const role = roleOf(req);
 
-  if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, page(role), 'text/html; charset=utf-8');
+  if (req.method === 'GET' && STATIC[p]) {
+    const s = STATIC[p], gz = s.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    const h = { 'Content-Type': s.ty, 'Cache-Control': 'public, max-age=86400' };
+    if (gz) { h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }
+    res.writeHead(200, h); return res.end(gz ? s.gz : s.raw);
+  }
+  if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, page(role), 'text/html; charset=utf-8', req);
 
   if (req.method === 'GET' && p.startsWith('/g/')) {
     const k = decodeURIComponent(p.slice(3));
@@ -114,7 +129,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && p === '/api/all') {
     const out = {};
     Object.keys(db).forEach(k => { if (canRead(role, k)) out[k] = db[k]; });
-    return send(res, 200, out);
+    return send(res, 200, out, null, req);
   }
 
   if (req.method === 'GET' && p === '/api/events') {
