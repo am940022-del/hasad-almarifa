@@ -21,6 +21,7 @@ fi
 mkdir -p /var/lib/hasad
 HM_PORT=$(sed -n 's/^Environment=PORT=//p' /etc/systemd/system/hasad.service 2>/dev/null)
 HM_PORT=${HM_PORT:-8080}
+[ "$HM_PORT" = 80 ] && HM_PORT=8080  # port 80 is used by another site on this server
 
 if [ ! -f "$DIR/questions.json" ]; then
   command -v openssl >/dev/null 2>&1 || apt-get install -y openssl
