@@ -323,8 +323,8 @@ a{color:var(--brown2)}
 .live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
 .live .big{font-family:"Readex Pro";font-size:clamp(40px,7vw,72px);font-weight:600;color:var(--brown);line-height:1}
 .live .st{font-size:18px;color:var(--brown2);font-weight:600}
-.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ctl button{min-height:58px;border-radius:16px;font-size:16px}
+.cmdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cmdgrid button{min-height:58px;border-radius:16px;font-size:16px}
 .qed{border:1px solid var(--line);border-radius:16px;background:#fff}
 .qed summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;min-height:52px}
 .qed summary::-webkit-details-marker{display:none}
@@ -369,7 +369,7 @@ a{color:var(--brown2)}
 <div class="card live"><div><div class="st" id="lvState">المسابقة لم تبدأ</div><div class="big" id="lvQ">—</div><div class="note" id="lvSub">افتح «شاشة العرض» على لابتوب العرض، ثم تحكّم بها من هنا.</div></div>
 <div class="dial" style="width:150px"><svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="52"/><circle class="pr" id="lvRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg><div class="nm" id="lvT" style="font-size:48px">—</div></div></div>
 <div class="card"><h3>أوامر شاشة العرض</h3>
-<div class="ctl">
+<div class="cmdgrid">
 <button class="pri" data-c="start">بدء المسابقة من السؤال 1</button>
 <button data-c="resume_run">استئناف من آخر سؤال</button>
 <button data-c="pause">إيقاف مؤقت</button>
@@ -622,7 +622,7 @@ $('#bPause').onclick=()=>{if(ctlOk())setPause(!paused)};$('#bResume').onclick=()
 $('#bSkip').onclick=()=>{if(ctlOk())skip()};$('#bAdd').onclick=()=>{if(ctlOk())add10()};$('#bEnd').onclick=()=>{if(ctlOk())endEarly()};$('#bEnd2').onclick=endEarly;
 $('#bSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('#bSound').textContent='الصوت: '+(soundOn?'يعمل':'متوقف')};$('#bSound').textContent='الصوت: '+(soundOn?'يعمل':'متوقف');
 $('#bFs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
-let hideT;addEventListener('mousemove',()=>{if(!ctlOk())return;$('#run').classList.add('ctl');clearTimeout(hideT);hideT=setTimeout(()=>$('#run').classList.remove('ctl'),2500)});
+let hideT;addEventListener('mousemove',()=>{if(cur!=='run'||!ctlOk())return;$('#run').classList.add('ctl');clearTimeout(hideT);hideT=setTimeout(()=>$('#run').classList.remove('ctl'),2500)});
 addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
  if(cur==='run'){if(e.key===' '||e.key==='p'){setPause(!paused);e.preventDefault()}else if(e.key==='Escape'&&!document.fullscreenElement){endEarly()}else if(e.key==='ArrowLeft'){skip()}else if(e.key==='+'||e.key==='='){add10()}}
  else if(cur==='review'){if(e.key==='ArrowLeft')$('#rvNext').click();if(e.key==='ArrowRight')$('#rvPrev').click()}});
