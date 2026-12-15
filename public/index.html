@@ -66,7 +66,7 @@ a{color:var(--brown2)}
 <div class="wel1 rise" style="animation-delay:.7s">نرحّب بالهيئة التدريسية الكريمة في</div>
 <h1 class="title rise" style="animation-delay:.95s">مسابقة حصاد المعرفة</h1>
 <div class="school rise" style="animation-delay:1.2s" id="schoolName"></div>
-<div class="wbtns rise" style="animation-delay:1.5s"><button class="pri" id="toGroups">لنبدأ</button><button id="resumeBtn" hidden>استئناف المسابقة</button></div>
+<div class="wbtns rise" style="animation-delay:1.5s"><button class="pri" id="toGroups">ابدأ المسابقة</button><button id="resumeBtn" hidden>استئناف المسابقة</button></div>
 <div class="wlinks rise" style="animation-delay:1.8s"><a href="#">القائمة</a></div>
 </div></section>
 
@@ -301,7 +301,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 #hub .in{min-height:100%;display:grid;align-content:center;justify-items:center;gap:3.4vh;padding:6vh 22px;text-align:center}
 .hublogo{width:min(150px,30vw);aspect-ratio:1;position:relative}
 .hublogo img,.hublogo svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;width:min(1040px,100%)}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;width:min(1240px,100%)}
 .hcard{position:relative;display:grid;gap:8px;justify-items:start;text-align:start;padding:26px 24px;border-radius:22px;background:var(--paper);box-shadow:var(--sh);text-decoration:none;color:var(--ink);overflow:hidden;animation:cardin .7s cubic-bezier(.2,1.1,.3,1) both;transition:transform .2s}
 .hcard:hover{transform:translateY(-4px)}
 .hcard::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,var(--brown),var(--caramel))}
@@ -319,7 +319,8 @@ body #hubSchool,body .sub{margin-top:.35em}
 <div class="pill" id="roleTag">جارٍ التعرّف على صلاحيتك…</div>
 <div class="hubgrid">
 <a class="hcard" href="#show" style="animation-delay:.05s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>شاشة العرض</h3><p>للابتوب المتصل بجهاز العرض: الترحيب والأسئلة والنتائج.</p></a>
-<a class="hcard" href="#admin" id="hcAdmin" style="animation-delay:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></div><h3>إدارة المسابقة</h3><p>التحكم المباشر، الأسئلة، المجموعات والوقت، الأوراق، المصححون والنتائج.</p></a>
+<a class="hcard" href="#admin" id="hcAdmin" style="animation-delay:.12s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></div><h3>إدارة المسابقة</h3><p>التحكم المباشر، الأسئلة، الوقت، الأوراق، المصححون والنتائج.</p></a>
+<a class="hcard" href="#admin/draw" id="hcDraw" style="animation-delay:.15s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M13.5 15.5c.9-1 2.1-1.5 3.5-1.5 2.4 0 4.2 1.8 4.6 4.6"/></svg></div><h3>توزيع المجموعات</h3><p>عدد المجموعات، وتوزيع المعلمين عليها عشوائيا وعرضه على الشاشة.</p></a>
 <a class="hcard" href="#grade" id="hcGrade" style="animation-delay:.19s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></div><h3>التصحيح</h3><p>للمصححين: تصوير أوراق الإجابة وتصحيحها ورصدها.</p></a>
 <a class="hcard" href="#results" style="animation-delay:.26s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></div><h3>النتائج</h3><p>ترتيب المجموعات وإعلان الفريق الفائز.</p></a>
 </div>
@@ -374,7 +375,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 <section class="scr" id="admin"><div class="wrapx">
 <div class="adtop"><div><div class="ttl">إدارة المسابقة</div><div class="note" id="adWho"></div></div><a href="#">القائمة الرئيسية</a></div>
 <div class="tabs" role="tablist" id="tabs">
-<button role="tab" data-t="ctl" aria-selected="true">التحكم المباشر</button><button role="tab" data-t="qs">الأسئلة</button><button role="tab" data-t="set">المجموعات والوقت</button><button role="tab" data-t="draw">توزيع المعلمين</button><button role="tab" data-t="sheets">أوراق الإجابة</button><button role="tab" data-t="graders">المصححون</button><button role="tab" data-t="res">النتائج</button>
+<button role="tab" data-t="ctl" aria-selected="true">التحكم المباشر</button><button role="tab" data-t="qs">الأسئلة</button><button role="tab" data-t="draw">توزيع المجموعات</button><button role="tab" data-t="set">الوقت والمدرسة</button><button role="tab" data-t="sheets">أوراق الإجابة</button><button role="tab" data-t="graders">المصححون</button><button role="tab" data-t="res">النتائج</button>
 </div>
 
 <div class="pane on" id="p-ctl">
@@ -383,7 +384,6 @@ body #hubSchool,body .sub{margin-top:.35em}
 <div class="card"><h3>أوامر شاشة العرض</h3>
 <div class="cmdgrid">
 <button class="pri" data-c="start">بدء المسابقة من السؤال 1</button>
-<button data-c="resume_run">استئناف من آخر سؤال</button>
 <button data-c="pause">إيقاف مؤقت</button>
 <button data-c="resume">متابعة</button>
 <button data-c="next">السؤال التالي</button>
@@ -403,10 +403,6 @@ body #hubSchool,body .sub{margin-top:.35em}
 </div>
 
 <div class="pane" id="p-set">
-<div class="card fl"><h3>المجموعات</h3>
-<div class="flex" style="margin-bottom:12px"><span>عدد المجموعات المشاركة</span><div class="stepper sm"><button id="sNm" aria-label="إنقاص">−</button><div class="tv"><b class="bign" id="sN">6</b></div><button id="sNp" aria-label="زيادة">+</button></div></div>
-<p class="note">أسماء المجموعات اختيارية؛ الفارغ يظهر «المجموعة 1، 2…». يُطبع الاسم على ورقة المجموعة.</p>
-<div class="names" id="namesBox"></div></div>
 <div class="card"><h3>الوقت</h3><div class="times">
 <div class="tbox"><span>مدة السؤال</span><div class="stepper sm"><button id="aqsM" aria-label="إنقاص مدة السؤال">−</button><div class="tv"><b id="aqsecV" class="bign">35</b><small>ثانية</small></div><button id="aqsP" aria-label="زيادة مدة السؤال">+</button></div></div>
 <div class="tbox"><span>الانتقال بين الأسئلة</span><div class="stepper sm"><button id="atsM" aria-label="إنقاص مدة الانتقال">−</button><div class="tv"><b id="atsecV" class="bign">4</b><small>ثوانٍ</small></div><button id="atsP" aria-label="زيادة مدة الانتقال">+</button></div></div>
@@ -417,8 +413,13 @@ body #hubSchool,body .sub{margin-top:.35em}
 </div>
 
 <div class="pane" id="p-draw">
+<div class="card fl"><h3>المجموعات</h3>
+<div class="flex" style="margin-bottom:12px"><span>عدد المجموعات المشاركة</span><div class="stepper sm"><button id="sNm" aria-label="إنقاص">−</button><div class="tv"><b class="bign" id="sN">6</b></div><button id="sNp" aria-label="زيادة">+</button></div></div>
+<p class="note">أسماء المجموعات اختيارية؛ الفارغ يظهر «المجموعة 1، 2…». يُطبع الاسم على ورقة المجموعة.</p>
+<div class="names" id="namesBox"></div>
+<div class="flex" style="margin-top:12px"><button class="pri" id="grpSave">حفظ المجموعات</button><span class="note" id="grpMsg"></span></div></div>
 <div class="card"><h3>توزيع المعلمين على المجموعات عشوائيا</h3>
-<p class="note" style="margin-top:0">اكتب أسماء المعلمين، اسما في كل سطر، أو اكتفِ بعددهم فيأخذ كل معلم رقما. التوزيع عشوائي ومتوازن: الفرق بين أكبر مجموعة وأصغرها معلم واحد على الأكثر. عدد المجموعات الحالي: <b id="drN">6</b> (يُغيَّر من تبويب «المجموعات والوقت»).</p>
+<p class="note" style="margin-top:0">اكتب أسماء المعلمين، اسما في كل سطر، أو اكتفِ بعددهم فيأخذ كل معلم رقما. التوزيع عشوائي ومتوازن: الفرق بين أكبر مجموعة وأصغرها معلم واحد على الأكثر. يُوزَّعون على <b id="drN">6</b> مجموعات حسب العدد المضبوط أعلاه.</p>
 <div class="drgrid"><label>أسماء المعلمين<textarea id="drNames" rows="9" placeholder="أحمد القنوبي&#10;سالم البلوشي&#10;…"></textarea><span class="note" id="drCount">0 اسما</span></label>
 <div style="display:grid;gap:12px;align-content:start"><label>أو عدد المعلمين فقط<input type="number" id="drCnt" min="2" max="300" placeholder="مثلا 48"></label>
 <button class="pri" id="drGo">توزيع عشوائي</button><button id="drShow">عرض التوزيع على الشاشة</button><button id="drCsv">تنزيل القائمة</button><button id="drClear">مسح التوزيع</button></div></div>
@@ -596,9 +597,9 @@ function makeDraw(names,n){const order=shuffle(names.slice());const start=rnd(n)
  return {n,at:Date.now(),list:order.map((name,i)=>({name,g:g[(start+i)%n]}))}}
 function drawGroupsOf(d){const by={};for(let k=1;k<=d.n;k++)by[k]=[];d.list.forEach(x=>{(by[x.g]=by[x.g]||[]).push(x.name)});Object.values(by).forEach(a=>a.sort((p,q)=>p.localeCompare(q,'ar',{numeric:true})));return by}
 function drNames(){return $('#drNames').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
-function drawDrawAdmin(){$('#drN').textContent=cfg.n;const ta=$('#drNames');if(draw&&!ta.value&&draw.list.some(x=>!/^المعلم \d+$/.test(x.name)))ta.value=draw.list.map(x=>x.name).sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})).join('\n');$('#drCount').textContent=drNames().length+' اسما';
+function drawDrawAdmin(){if(!/غير محفوظة/.test($('#grpMsg').textContent))drawGrpUI();$('#drN').textContent=sN;const ta=$('#drNames');if(draw&&!ta.value&&draw.list.some(x=>!/^المعلم \d+$/.test(x.name)))ta.value=draw.list.map(x=>x.name).sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})).join('\n');$('#drCount').textContent=drNames().length+' اسما';
  const o=$('#drOut');if(!draw){o.innerHTML='<p class="note">لم يُوزَّع المعلمون بعد.</p>';return}const by=drawGroupsOf(draw);
- o.innerHTML=Object.keys(by).map(k=>'<div class="dg"><b>'+esc(gname(+k))+' · '+by[k].length+'</b><ol>'+by[k].map(nm=>'<li>'+esc(nm)+'</li>').join('')+'</ol></div>').join('')+(draw.n!==cfg.n?'<p class="note err" style="grid-column:1/-1">هذا التوزيع على '+draw.n+' مجموعات، والعدد الحالي '+cfg.n+'. أعد التوزيع.</p>':'')}
+ o.innerHTML=Object.keys(by).map(k=>'<div class="dg"><b>'+esc(gname(+k))+' · '+by[k].length+'</b><ol>'+by[k].map(nm=>'<li>'+esc(nm)+'</li>').join('')+'</ol></div>').join('')+(draw.n!==sN?'<p class="note err" style="grid-column:1/-1">هذا التوزيع على '+draw.n+' مجموعات، والعدد الحالي '+cfg.n+'. أعد التوزيع.</p>':'')}
 async function saveDraw(d){draw=d;if(d)store.set('draw',d);else{try{localStorage.removeItem('hm_draw')}catch(e){}}
  if(db){try{if(d)await db.doc('config/draw').set(d);else await db.doc('config/draw').delete();return true}catch(e){return false}}return true}
 $('#drNames').oninput=()=>{$('#drCount').textContent=drNames().length+' اسما'};
@@ -607,6 +608,7 @@ $('#drGo').onclick=async()=>{const m=$('#drMsg');let names=drNames();const c=+$(
  if(names.length<2){m.innerHTML='<span class="err">اكتب أسماء المعلمين أو عددهم أولا.</span>';return}
  const dup=names.filter((x,i)=>names.indexOf(x)!==i);if(dup.length){m.innerHTML='<span class="err">اسم مكرر: '+esc(dup[0])+'. ميّز الاسمين.</span>';return}
  if(draw&&!(await ask('يوجد توزيع سابق. هل تعيد التوزيع من جديد؟')))return;
+ if(sN!==cfg.n||$('#grpMsg').textContent)await saveGroups();
  const ok=await saveDraw(makeDraw(names,cfg.n));drawDrawAdmin();m.innerHTML=ok?'<span class="ok">وُزّع '+names.length+' معلما على '+cfg.n+' مجموعات.</span> اضغط «عرض التوزيع على الشاشة».':'<span class="err">حُفظ على هذا الجهاز فقط.</span>'};
 $('#drShow').onclick=()=>{if(!draw){$('#drMsg').textContent='وزّع المعلمين أولا.';return}sendCmd('draw',$('#drMsg'))};
 $('#drClear').onclick=async()=>{if(!draw)return;if(!(await ask('مسح التوزيع الحالي؟')))return;await saveDraw(null);$('#drNames').value='';drawDrawAdmin();$('#drMsg').textContent='مُسح التوزيع.'};
@@ -643,16 +645,17 @@ let cur='hub',isDisplay=false;
 function show(id){SCR.forEach(s=>$('#'+s).classList.toggle('on',s===id));cur=id;if(DISPLAY.includes(id))isDisplay=true;
  if(id==='results')drawBoard();if(id==='end')drawRecv();if(id==='grade')drawGradeHead();if(id==='admin')openAdmin();if(id==='hub')drawHub()}
 function deny(t,p){$('#denyT').textContent=t;$('#denyP').textContent=p;show('deny')}
-function route(){const h=location.hash.slice(1);
- if(h==='show'){if(role.ready&&!role.admin){if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('شاشة العرض للإدارة فقط','افتح شاشة العرض من حساب منظّم المسابقة، فهي التي تتحكم بالمسابقة.');return}if(!['welcome','groups','run','end','draw'].includes(cur))show(session.state==='ended'?'end':'welcome');return}
+function route(){let h=location.hash.slice(1);
+ if(h==='show'){if(role.ready&&role.admin&&!isDisplay&&(session.state==='running'||session.state==='paused')){isDisplay=true;phase='idle';session=Object.assign(session,{state:'idle',idx:0});store.set('session',session);pushLive()}if(role.ready&&!role.admin){if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('شاشة العرض للإدارة فقط','افتح شاشة العرض من حساب منظّم المسابقة، فهي التي تتحكم بالمسابقة.');return}if(!['welcome','groups','run','end','draw'].includes(cur))show(session.state==='ended'?'end':'welcome');return}
  if(h==='results'){show('results');return}
+ if(h.startsWith('admin/')){const tb=h.slice(6);if(['ctl','qs','draw','set','sheets','graders','res'].includes(tb))tab=tb;h='admin'}
  if(h==='admin'){if(!role.ready){show('hub');return}if(role.admin)show('admin');else if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('هذه الصفحة للإدارة فقط','حسابك لا يملك صلاحية الإدارة على هذه المسابقة. اطلب من منظّم المسابقة أن يضيفك «محررا».');return}
  if(h==='grade'){if(role.ready&&!role.admin&&role.write===false){deny('لا تملك صلاحية التصحيح','اطلب من إدارة المسابقة أن تضيف حسابك بصلاحية تسمح بالإضافة.');return}show('grade');return}
  if(!DISPLAY.includes(cur)||h==='')show('hub')}
 addEventListener('hashchange',route);
 function drawHub(){const t=$('#roleTag');if(!role.ready){t.textContent='جارٍ التعرّف على صلاحيتك…';return}
  t.textContent=role.admin?'صلاحيتك: الإدارة':role.write===false?'صلاحيتك: مشاهدة':'صلاحيتك: مصحح';t.classList.toggle('on',role.admin);
- $('#hcAdmin').classList.toggle('lock',!role.admin);$('#hcGrade').classList.toggle('lock',!role.admin&&role.write===false)}
+ $('#hcAdmin').classList.toggle('lock',!role.admin);$('#hcDraw').classList.toggle('lock',!role.admin);$('#hcGrade').classList.toggle('lock',!role.admin&&role.write===false)}
 
 /* ---------- gold dust ---------- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -680,7 +683,7 @@ let gN=cfg.n;
 function drawGroups(bump){$('#gN').textContent=gN;$('#gChips').classList.toggle('dense',gN>6);if(bump){$('#gN').classList.remove('bump');void $('#gN').offsetWidth;$('#gN').classList.add('bump')}
  $('#gChips').innerHTML=Array.from({length:gN},(_,i)=>{const nm=((cfg.names||[])[i]||'').trim();return '<div class="gcard" style="animation-delay:'+(bump?0:i*.07)+'s"><div class="k">المجموعة</div><b>'+(i+1)+'</b><em>'+esc(nm)+'</em></div>'}).join('');paintTimes()}
 $('#gPlus').onclick=()=>{if(gN<30){gN++;drawGroups(true)}};$('#gMinus').onclick=()=>{if(gN>2){gN--;drawGroups(true)}};
-$('#toGroups').onclick=()=>{initAudio();gN=cfg.n;drawGroups();show('groups')};
+$('#toGroups').onclick=async()=>{if(!ctlOk())return;initAudio();await fs();startRun(0)};
 $('#gBack').onclick=()=>show('welcome');
 async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}}
 $('#go').onclick=async()=>{cfg.n=gN;saveCfg();await fs();startRun(0)};
@@ -738,8 +741,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))retu
 let lastCmd=null;
 function runCmd(c){if(!isDisplay)return;
  if(c==='start'){initAudio();startRun(0)}
- else if(c==='resume_run'){startRun(session.idx||0)}
- else if(c==='pause'){if(cur==='run'&&!paused)setPause(true)}
+  else if(c==='pause'){if(cur==='run'&&!paused)setPause(true)}
  else if(c==='resume'){if(cur==='run'&&paused)setPause(false)}
  else if(c==='next'){if(cur==='run'){if(paused)setPause(false);skip()}}
  else if(c==='add10'){if(cur==='run')add10()}
@@ -869,11 +871,15 @@ $('#qSave').onclick=async()=>{const bad=draft.findIndex(q=>!q.q.trim()||q.o.some
  if(db){try{await db.doc('bank/main').set({qs:Q,at:Date.now()});$('#qMsg').innerHTML='<span class="ok">حُفظت '+Q.length+' سؤالا ووصلت لكل الأجهزة.</span>'}catch(er){$('#qMsg').innerHTML='<span class="err">حُفظت على هذا الجهاز فقط؛ تعذّر الحفظ المشترك.</span>'}}else $('#qMsg').textContent='حُفظت على هذا الجهاز.'};
 /* settings */
 let sN=cfg.n;
-function drawSet(){sN=cfg.n;$('#sN').textContent=sN;$('#schoolIn').value=cfg.school;drawNames();paintTimes();paintLogos()}
+function drawSet(){$('#schoolIn').value=cfg.school;paintTimes();paintLogos()}
+function drawGrpUI(){sN=cfg.n;$('#sN').textContent=sN;$('#drN').textContent=sN;drawNames()}
 function drawNames(){const n=Math.max(sN,cfg.print||sN);const curv=[...document.querySelectorAll('#namesBox input')].map(i=>i.value);
  $('#namesBox').innerHTML=Array.from({length:n},(_,i)=>'<label><span class="note">'+(i+1)+'</span><input type="text" placeholder="المجموعة '+(i+1)+'" value="'+esc(curv[i]!==undefined?curv[i]:((cfg.names||[])[i]||''))+'"></label>').join('')}
-holdBtn('#sNp',()=>{if(sN<30){sN++;$('#sN').textContent=sN;drawNames()}});holdBtn('#sNm',()=>{if(sN>2){sN--;$('#sN').textContent=sN;drawNames()}});
-$('#setSave').onclick=async()=>{cfg.n=sN;cfg.print=Math.max(cfg.print||10,sN);cfg.names=[...document.querySelectorAll('#namesBox input')].map(i=>i.value.trim());cfg.school=$('#schoolIn').value.trim()||cfg.school;gN=cfg.n;await saveCfg();paintLogos();$('#setMsg').innerHTML='<span class="ok">حُفظت الإعدادات.</span>'};
+holdBtn('#sNp',()=>{if(sN<30){sN++;$('#sN').textContent=sN;$('#drN').textContent=sN;drawNames();grpDirty()}});holdBtn('#sNm',()=>{if(sN>2){sN--;$('#sN').textContent=sN;$('#drN').textContent=sN;drawNames();grpDirty()}});
+function grpDirty(){$('#grpMsg').textContent='تغييرات غير محفوظة.'}
+async function saveGroups(){cfg.n=sN;cfg.print=Math.max(cfg.print||10,sN);cfg.names=[...document.querySelectorAll('#namesBox input')].map(i=>i.value.trim());gN=cfg.n;await saveCfg();$('#grpMsg').innerHTML='<span class="ok">حُفظت المجموعات ('+cfg.n+').</span>'}
+$('#grpSave').onclick=saveGroups;$('#namesBox').addEventListener('input',grpDirty);
+$('#setSave').onclick=async()=>{cfg.school=$('#schoolIn').value.trim()||cfg.school;await saveCfg();paintLogos();$('#setMsg').innerHTML='<span class="ok">حُفظت الإعدادات.</span>'};
 $('#logoIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode()}catch(er){$('#logoMsg').textContent='تعذّر فتح الصورة.';return}
  const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  logo=c.toDataURL('image/webp',.92);store.set('logo',logo);paintLogos();$('#logoMsg').textContent='حُفظ الشعار.';if(db){try{await db.doc('config/logo').set({data:logo})}catch(er){$('#logoMsg').textContent='حُفظ الشعار على هذا الجهاز فقط.'}}};
@@ -985,7 +991,7 @@ function onResults(){if(cur==='results')drawBoard();if(cur==='end')drawRecv();if
 
 /* ---------- start ---------- */
 paintLogos();drawGroups();
-if(session.state==='running'||session.state==='paused'){$('#resumeBtn').hidden=false;$('#resumeBtn').textContent='استئناف من السؤال '+((session.idx||0)+1)}
+if(session.state==='running'||session.state==='paused'){session=Object.assign(session,{state:'idle',idx:0});store.set('session',session)}
 route();
 (async()=>{try{if(!window.claude){role.ready=true;role.admin=true;drawHub();route();return}
  U=await claude.use('user');if(U){role.admin=await U.canEdit();role.write=await U.can('data.write');try{role.me=await U.me()}catch(e){}}else{role.admin=false}
@@ -998,8 +1004,9 @@ route();
  const bk=await db.doc('bank/main').get();if(bk.exists&&validBank(bk.data().qs)&&cur!=='run'){Q=bk.data().qs;store.set('bank',Q)}
  paintLogos();if(cur==='groups'||cur==='welcome')drawGroups();paintTimes();
  db.collection('results').onSnapshot(s=>{const r={};s.docs.forEach(x=>{const v=x.data();if(v&&v.g)r[v.g]=v});results=r;store.set('results',results);onResults()},()=>{});
- db.doc('session/main').onSnapshot(s=>{if(s.exists&&!(isDisplay&&cur==='run')){const v=s.data();session=Object.assign({},session,v);store.set('session',session);if(cur==='admin'&&tab==='ctl')drawLive();if(cur==='grade')drawGradeHead()}},()=>{});
- db.doc('config/main').onSnapshot(s=>{if(s.exists&&!(cur==='admin'&&tab==='set')){cfg=Object.assign(cfg,s.data());store.set('cfg',cfg);if(cur!=='run'){QSEC=+cfg.qsec||QSEC;TSEC=+cfg.tsec||TSEC;paintTimes()}onResults()}},()=>{});
+ db.doc('session/main').onSnapshot(s=>{if(s.exists&&isDisplay&&cur!=='run'&&role.admin&&(s.data().state==='running'||s.data().state==='paused')){session=Object.assign(session,{state:'idle',idx:0});store.set('session',session);pushLive();return}
+ if(s.exists&&!(isDisplay&&cur==='run')){const v=s.data();session=Object.assign({},session,v);store.set('session',session);if(cur==='admin'&&tab==='ctl')drawLive();if(cur==='grade')drawGradeHead()}},()=>{});
+ db.doc('config/main').onSnapshot(s=>{if(s.exists&&!(cur==='admin'&&(tab==='set'||tab==='draw'))){cfg=Object.assign(cfg,s.data());store.set('cfg',cfg);if(cur!=='run'){QSEC=+cfg.qsec||QSEC;TSEC=+cfg.tsec||TSEC;paintTimes()}onResults()}},()=>{});
  db.doc('bank/main').onSnapshot(s=>{if(s.exists&&validBank(s.data().qs)&&cur!=='run'&&!(cur==='admin'&&draftDirty)){Q=s.data().qs;store.set('bank',Q);paintTimes();if(cur==='admin'&&tab==='qs')loadDraft()}},()=>{});
  let first=true;db.doc('session/cmd').onSnapshot(s=>{if(first){first=false;if(s.exists)lastCmd=s.data().id;return}if(!s.exists)return;const v=s.data();if(v.id!==lastCmd){lastCmd=v.id;if(Date.now()-(v.at||0)<60000)runCmd(v.c)}},()=>{});
 }catch(e){role.ready=true;drawHub();route()}})();
