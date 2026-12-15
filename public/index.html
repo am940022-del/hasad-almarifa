@@ -280,6 +280,8 @@ html,body,.scr{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0;display
 </div></section>
 
 <style>
+.pill.warn,#cntCard.warn{background:#fbe9d2;border-color:#e0a417}#cntCard.warn #cntInfo,.warnt{color:#8a4b00;font-weight:600}
+
 body .title,body .endT,body .rhead h2,body .ttl,body #pause h2,body .cheer,body .brand span{line-height:1.55;padding-bottom:.08em}
 body .title{line-height:1.35}
 body #hubSchool,body .sub{margin-top:.35em}
@@ -447,6 +449,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 </div>
 
 <div class="pane" id="p-res">
+<div class="card" id="cntCard"><div class="flex" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0 0 4px">الأسئلة المحتسبة في التصحيح</h3><span class="note" id="cntInfo"></span></div><div class="flex"><label style="display:flex;gap:8px;align-items:center;white-space:nowrap">العدد <input type="number" id="cntIn" min="1" max="60" style="width:5.5em"></label><button id="cntSave">تطبيق</button><button class="pri" id="cntAll">احتساب كل الأسئلة</button></div></div><p class="note" id="cntMsg" style="margin-bottom:0"></p></div>
 <div class="card"><div class="flex" style="justify-content:space-between"><h3 style="margin:0">الدرجات <span class="pill" id="resCount"></span></h3>
 <div class="flex"><button data-c="results">عرض النتائج على الشاشة</button><button class="pri" data-c="winner">إعلان الفائز على الشاشة</button></div></div>
 <div class="scroll" style="margin-top:12px"><table class="rtab"><thead><tr><th>المجموعة</th><th>الدرجة</th><th class="hm">صحّحها</th><th class="hm">الوقت</th><th>إجراءات</th></tr></thead><tbody id="resBody"></tbody></table></div></div>
@@ -765,7 +768,8 @@ async function restartComp(confirmed){if(!confirmed&&!(await ask('بدء مسا�
  cancelAnimationFrame(raf);phase='idle';paused=false;idx=0;$('#pause').classList.remove('on');$('#trans').classList.remove('on');cancelAnimationFrame(confRaf);clearInterval(drumIv);
  await clearAll();session=Object.assign(session,{state:'idle',idx:0,count:Q.length});setSession({});show('welcome');onResults()}
 $('#newComp').onclick=()=>restartComp(false);$('#resBack').onclick=()=>show(session.state==='ended'?'end':(isDisplay?'welcome':'hub'));
-function ranking(){return Array.from({length:cfg.n},(_,i)=>({g:i+1,r:results[i+1]})).sort((a,b)=>(b.r?b.r.score:-1)-(a.r?a.r.score:-1)||a.g-b.g)}
+function rescore(){Object.values(results).forEach(r=>{if(r&&!r.manual&&Array.isArray(r.ans)&&r.ans.length)r.score=score(r.ans)})}
+function ranking(){rescore();return Array.from({length:cfg.n},(_,i)=>({g:i+1,r:results[i+1]})).sort((a,b)=>(b.r?b.r.score:-1)-(a.r?a.r.score:-1)||a.g-b.g)}
 function drawBoard(){const rk=ranking(),T=tot(),done=rk.filter(x=>x.r).length,B=$('#board');
  $('#resNote').textContent=done?('وصلت '+done+' من '+cfg.n+' أوراق · الدرجة من '+T):'بانتظار تصحيح الأوراق…';
  const old={};[...B.children].forEach(e=>old[e.dataset.g]=e.getBoundingClientRect().top);let place=0,lastS=null;
@@ -907,13 +911,16 @@ async function drawLog(){const rs=Object.entries(results).sort((a,b)=>(b[1].at||
  $('#gLog').innerHTML=rs.map(([g,r])=>'<div class="flex" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span><b style="color:var(--brown)">'+esc(gname(+g))+'</b> · '+r.score+' درجة'+(r.manual?' (معدّلة يدويا)':'')+'</span><span>'+esc(r.by?(nm[r.by]||'مصحح'):'—')+' · '+fmtT(r.at)+'</span></div>').join('')}
 /* results admin */
 let openRow=null;
-async function drawResAdmin(){const T=tot(),rk=ranking();$('#resCount').textContent=Object.keys(results).length+' / '+cfg.n;
+async function drawResAdmin(){const T=tot(),rk=ranking();$('#cntIn').max=Q.length;if(document.activeElement!==$('#cntIn'))$('#cntIn').value=T;$('#cntInfo').textContent=T<Q.length?'تُحتسب أول '+T+' أسئلة من '+Q.length+' (انتهت المسابقة عند السؤال '+T+'). الدرجات تُعاد حسابها تلقائيا عند التغيير.':'تُحتسب كل الأسئلة ('+Q.length+').';$('#cntCard').classList.toggle('warn',T<Q.length);$('#resCount').textContent=Object.keys(results).length+' / '+cfg.n;
  const nm=await names([...new Set(Object.values(results).map(r=>r.by).filter(Boolean))]);
  $('#resBody').innerHTML=rk.map(x=>{const r=x.r;return '<tr><td><b style="color:var(--brown)">'+esc(gname(x.g))+'</b></td><td>'+(r?'<input type="number" min="0" max="'+T+'" value="'+r.score+'" data-g="'+x.g+'" aria-label="درجة '+esc(gname(x.g))+'"> <span class="note">/ '+T+'</span>':'<span class="note">لم تُرصد</span>')+'</td><td class="hm">'+(r?esc(r.by?(nm[r.by]||'مصحح'):'—'):'')+'</td><td class="hm">'+(r?fmtT(r.at):'')+'</td><td>'+(r?'<div class="flex"><button data-s="'+x.g+'">حفظ</button>'+(r.ans&&r.ans.length?'<button data-v="'+x.g+'">الإجابات</button>':'')+'<button data-d="'+x.g+'">حذف</button></div>':'')+'</td></tr>'+(openRow===x.g&&r&&r.ans?'<tr><td colspan="5"><div class="qmap">'+r.ans.slice(0,T).map((a,i)=>{const k=a===Q[i].a?'c':a===-1?'b':a===-2?'m':'w';return '<span class="'+k+'">'+(i+1)+'<br>'+(a>=0?L[a]:a===-2?'×':'–')+'</span>'}).join('')+'</div></td></tr>':'')}).join('')}
 $('#resBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const m=$('#resMsg');
  if(b.dataset.v){const g=+b.dataset.v;openRow=openRow===g?null:g;drawResAdmin();return}
  if(b.dataset.s){const g=+b.dataset.s,v=Math.max(0,Math.min(tot(),Math.round(+document.querySelector('#resBody input[data-g="'+g+'"]').value||0)));await putResult(g,Object.assign({},results[g],{score:v,manual:true,at:Date.now()}));m.textContent='عُدّلت درجة '+gname(g)+'.';return}
  if(b.dataset.d){const g=+b.dataset.d;if(!(await ask('حذف درجة '+gname(g)+'؟')))return;delete results[g];store.set('results',results);if(db){try{await db.doc('results/g'+g).delete()}catch(er){}}m.textContent='حُذفت.';onResults()}};
+async function setCount(n){n=Math.max(1,Math.min(Q.length,Math.round(n)||Q.length));session=Object.assign(session,{count:n});store.set('session',session);
+ if(db){try{const cur=await db.doc('session/main').get();await db.doc('session/main').set(Object.assign({},cur.exists?cur.data():{},{count:n,at:Date.now()}));$('#cntMsg').innerHTML='<span class="ok">صار يُحتسب '+n+' سؤالا، وأُعيد حساب الدرجات.</span>'}catch(e){$('#cntMsg').innerHTML='<span class="err">تعذّر الحفظ المشترك.</span>'}}onResults()}
+$('#cntSave').onclick=()=>setCount(+$('#cntIn').value);$('#cntAll').onclick=()=>setCount(Q.length);
 $('#csv').onclick=async()=>{const T=tot(),rk=ranking();const rows=[['المركز','المجموعة','رقم المجموعة','الدرجة من '+T,...Q.slice(0,T).map((_,i)=>'س'+(i+1))]];
  rk.forEach((x,i)=>rows.push([x.r?i+1:'',gname(x.g),x.g,x.r?x.r.score:'',...Q.slice(0,T).map((q,j)=>{const a=x.r&&x.r.ans?x.r.ans[j]:undefined;return a===undefined?'':a>=0?L[a]+(a===q.a?' ✓':' ✗'):a===-2?'متعدد':'فارغ'})]));
  await dl('نتائج حصاد المعرفة.csv','﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),$('#resMsg'))};
@@ -972,13 +979,14 @@ function analyze(img){
 function overlay(r){const c=r.cv,x=c.getContext('2d'),s=c.width/1700*2.2+1.2;if(!r.M)return c;
  const P=(px,py)=>r.M(px,py);
  MARK.forEach(p=>{const [u,v]=P(p[0],p[1]);x.strokeStyle='#1e88e5';x.lineWidth=s*1.5;x.strokeRect(u-12*s,v-12*s,24*s,24*s)});
- r.ans.forEach((a,q)=>{if(q>=tot())return;const {c:col,y}=bubble(q),key=Q[q].a;const ring=(k,clr)=>{const [u,v]=P(BX(col,k),y);const [u2]=P(BX(col,k)+BR,y);x.beginPath();x.arc(u,v,Math.abs(u2-u)*1.25,0,7);x.strokeStyle=clr;x.lineWidth=s*1.6;x.stroke()};
+ r.ans.forEach((a,q)=>{const {c:col,y}=bubble(q),key=Q[q].a;const ring=(k,clr)=>{const [u,v]=P(BX(col,k),y);const [u2]=P(BX(col,k)+BR,y);x.beginPath();x.arc(u,v,Math.abs(u2-u)*1.25,0,7);x.strokeStyle=clr;x.lineWidth=s*1.6;x.stroke()};
+  if(q>=tot()){if(a>=0)ring(a,'#9aa0a6');return}
   if(a===key)ring(a,'#12a150');else{if(a>=0)ring(a,'#e0213f');if(a===-2)for(let k=0;k<4;k++)if(r.marks[q][k]>=0.28)ring(k,'#e0a417');ring(key,'rgba(18,161,80,.75)')}});
  return c}
 
 
 /* ---------- grading ---------- */
-function drawGradeHead(){$('#gCount').textContent='صُحّحت '+Object.keys(results).length+' من '+cfg.n+' · يُحتسب '+tot()+' سؤالا';$('#gSync').textContent=db?'متصل: الدرجات تصل للإدارة وشاشة العرض مباشرة':'غير متصل: الدرجات تبقى على هذا الجهاز';$('#gWho').textContent=role.me&&role.me.name?('المصحح: '+role.me.name):''}
+function drawGradeHead(){$('#gCount').textContent='صُحّحت '+Object.keys(results).length+' من '+cfg.n+' · يُحتسب '+tot()+' سؤالا';$('#gCount').classList.toggle('warn',tot()<Q.length);$('#gSync').textContent=db?'متصل: الدرجات تصل للإدارة وشاشة العرض مباشرة':'غير متصل: الدرجات تبقى على هذا الجهاز';$('#gWho').textContent=role.me&&role.me.name?('المصحح: '+role.me.name):''}
 function score(ans){let s=0;for(let i=0;i<tot();i++)if(ans[i]===Q[i].a)s++;return s}
 async function putResult(g,v){results[g]=v;store.set('results',results);let ok=true;if(db){try{await db.doc('results/g'+g).set(Object.assign({g},v))}catch(e){ok=false}}onResults();return ok}
 async function handle(files){for(const f of files){if(!f.type.startsWith('image/'))continue;const box=document.createElement('div');box.className='gitem';box.innerHTML='<div class="note" style="grid-column:1/-1">جارٍ قراءة الورقة…</div>';$('#gList').prepend(box);
@@ -986,7 +994,7 @@ async function handle(files){for(const f of files){if(!f.type.startsWith('image/
 function renderG(box,r){box.innerHTML='';const cv=overlay(r);const l=document.createElement('div');l.append(cv);cv.onclick=()=>{const z=$('#zoom');z.innerHTML='';const c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;c2.getContext('2d').drawImage(cv,0,0);z.append(c2);z.classList.add('on')};
  const rt=document.createElement('div');box.append(l,rt);if(r.err){rt.innerHTML='<p class="err">'+esc(r.err)+'</p>';return}
  const T=tot(),sc=score(r.ans),mx=Math.max(cfg.n,cfg.print||0),known=r.id>=1&&r.id<=mx;
- rt.innerHTML='<div class="gsc" dir="ltr" style="text-align:right">'+sc+'<small> / '+T+'</small></div><p style="margin:6px 0">'+(known?'<strong>'+esc(gname(r.id))+'</strong>':'<span class="err">لم أتعرّف على رقم المجموعة ('+r.id+')، اختر المجموعة.</span>')+'</p><div class="flex"><select aria-label="المجموعة"></select><button class="pri">رصد</button></div><p class="st note"></p>';
+ rt.innerHTML='<div class="gsc" dir="ltr" style="text-align:right">'+sc+'<small> / '+T+'</small></div>'+(T<Q.length?'<p class="note warnt" style="margin:4px 0">تُحتسب أول '+T+' أسئلة فقط، لأن المسابقة انتهت عند السؤال '+T+'. الإجابات بعدها ظاهرة بالرمادي ولا تُحتسب.</p>':'')+'<p style="margin:6px 0">'+(known?'<strong>'+esc(gname(r.id))+'</strong>':'<span class="err">لم أتعرّف على رقم المجموعة ('+r.id+')، اختر المجموعة.</span>')+'</p><div class="flex"><select aria-label="المجموعة"></select><button class="pri">رصد</button></div><p class="st note"></p>';
  const sel=rt.querySelector('select'),btn=rt.querySelector('button'),st=rt.querySelector('.st');
  sel.innerHTML='<option value="">اختر المجموعة…</option>'+Array.from({length:mx},(_,i)=>'<option value="'+(i+1)+'">'+esc(gname(i+1))+'</option>').join('');if(known)sel.value=r.id;
  const commit=async()=>{const g=+sel.value;if(!g){st.innerHTML='<span class="err">اختر المجموعة أولا.</span>';return}const prev=results[g];
@@ -995,7 +1003,7 @@ function renderG(box,r){box.innerHTML='';const cv=overlay(r);const l=document.cr
  btn.onclick=commit;if(known)commit()}
 $('#shot').onchange=e=>{handle([...e.target.files]);e.target.value=''};$('#pickMany').onchange=e=>{handle([...e.target.files]);e.target.value=''};
 $('#zoom').onclick=()=>$('#zoom').classList.remove('on');
-function onResults(){if(cur==='results')drawBoard();if(cur==='end')drawRecv();if(cur==='grade')drawGradeHead();if(cur==='admin'){if(tab==='res')drawResAdmin();if(tab==='graders')drawLog();if(tab==='ctl')drawLive()}}
+function onResults(){rescore();if(cur==='results')drawBoard();if(cur==='end')drawRecv();if(cur==='grade')drawGradeHead();if(cur==='admin'){if(tab==='res')drawResAdmin();if(tab==='graders')drawLog();if(tab==='ctl')drawLive()}}
 
 /* ---------- start ---------- */
 paintLogos();drawGroups();
@@ -1013,7 +1021,7 @@ route();
  paintLogos();if(cur==='groups'||cur==='welcome')drawGroups();paintTimes();
  db.collection('results').onSnapshot(s=>{const r={};s.docs.forEach(x=>{const v=x.data();if(v&&v.g)r[v.g]=v});results=r;store.set('results',results);onResults()},()=>{});
  db.doc('session/main').onSnapshot(s=>{if(s.exists&&isDisplay&&cur!=='run'&&role.admin&&(s.data().state==='running'||s.data().state==='paused')){session=Object.assign(session,{state:'idle',idx:0});store.set('session',session);pushLive();return}
- if(s.exists&&!(isDisplay&&cur==='run')){const v=s.data();session=Object.assign({},session,v);store.set('session',session);if(cur==='admin'&&tab==='ctl')drawLive();if(cur==='grade')drawGradeHead()}},()=>{});
+ if(s.exists&&!(isDisplay&&cur==='run')){const v=s.data();session=Object.assign({},session,v);store.set('session',session);if(cur==='admin'&&tab==='ctl')drawLive();onResults()}},()=>{});
  db.doc('config/main').onSnapshot(s=>{if(s.exists&&!(cur==='admin'&&(tab==='set'||tab==='draw'))){cfg=Object.assign(cfg,s.data());store.set('cfg',cfg);if(cur!=='run'){QSEC=+cfg.qsec||QSEC;TSEC=+cfg.tsec||TSEC;paintTimes()}onResults()}},()=>{});
  db.doc('bank/main').onSnapshot(s=>{if(s.exists&&validBank(s.data().qs)&&cur!=='run'&&!(cur==='admin'&&draftDirty)){Q=s.data().qs;store.set('bank',Q);paintTimes();if(cur==='admin'&&tab==='qs')loadDraft()}},()=>{});
  let first=true;db.doc('session/cmd').onSnapshot(s=>{if(first){first=false;if(s.exists)lastCmd=s.data().id;return}if(!s.exists)return;const v=s.data();if(v.id!==lastCmd){lastCmd=v.id;if(Date.now()-(v.at||0)<60000)runCmd(v.c)}},()=>{});
