@@ -23,16 +23,19 @@ HM_PORT=$(sed -n 's/^Environment=PORT=//p' /etc/systemd/system/hasad.service 2>/
 HM_PORT=${HM_PORT:-8080}
 [ "$HM_PORT" = 80 ] && HM_PORT=8080  # port 80 is used by another site on this server
 
-if [ ! -f "$DIR/questions.json" ]; then
+if [ ! -f "$DIR/questions.json" ] || [ "$DIR/questions.enc" -nt "$DIR/questions.json" ]; then
   command -v openssl >/dev/null 2>&1 || apt-get install -y openssl
+  OK=0
   for i in 1 2 3; do
     printf "أدخل كلمة فك الأسئلة: " > /dev/tty
     read -r QPASS < /dev/tty
-    if openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$DIR/questions.enc" -out "$DIR/questions.json" -pass pass:"$QPASS" 2>/dev/null; then break; fi
-    rm -f "$DIR/questions.json"; echo "كلمة غير صحيحة."
+    if openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$DIR/questions.enc" -out "$DIR/questions.tmp" -pass pass:"$QPASS" 2>/dev/null \
+       && node -e "JSON.parse(require('fs').readFileSync('$DIR/questions.tmp','utf8'))" 2>/dev/null; then
+      mv "$DIR/questions.tmp" "$DIR/questions.json"; chmod 600 "$DIR/questions.json"; OK=1; break
+    fi
+    rm -f "$DIR/questions.tmp"; echo "كلمة غير صحيحة."
   done
-  [ -f "$DIR/questions.json" ] || { echo "تعذّر فك الأسئلة."; exit 1; }
-  chmod 600 "$DIR/questions.json"
+  [ "$OK" = 1 ] || [ -f "$DIR/questions.json" ] || { echo "تعذّر فك الأسئلة."; exit 1; }
 fi
 
 cat > /etc/systemd/system/hasad.service <<EOF
