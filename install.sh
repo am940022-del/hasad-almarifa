@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs or updates the Hasad Al-Marifa competition server on Ubuntu.
 set -e
+# Wrapped so bash reads the whole script before git pull can replace it.
+main() {
 REPO="https://github.com/am940022-del/hasad-almarifa.git"
 DIR=/opt/hasad
 [ "$(id -u)" = 0 ] || { echo "Run as root (sudo)."; exit 1; }
@@ -64,3 +66,6 @@ echo " الموقع:            http://$IP:$HM_PORT"
 echo " كلمة مرور الإدارة: $ADMIN"
 echo " رابط المصححين:     http://$IP:$HM_PORT/g/$GRADER"
 echo "=============================================="
+}
+main "$@"
+exit
