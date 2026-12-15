@@ -53,8 +53,8 @@ function roleOf(req) {
 }
 const setKey = (res, k) => res.setHeader('Set-Cookie', 'hk=' + encodeURIComponent(k) + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + 60 * 60 * 24 * 60);
 
-const validPath = p => typeof p === 'string' && /^(config\/(main|logo)|bank\/main|session\/(main|cmd)|results\/g\d{1,2})$/.test(p);
-const canRead = (role, p) => role !== 'none' || !p.startsWith('bank/');
+const validPath = p => typeof p === 'string' && /^(config\/(main|logo|draw)|bank\/main|session\/(main|cmd)|results\/g\d{1,2})$/.test(p);
+const canRead = (role, p) => role !== 'none' || !(p.startsWith('bank/') || p === 'config/draw');
 const canWrite = (role, p) => role === 'admin' || (role === 'grader' && p.startsWith('results/'));
 
 // ---------- live events ----------

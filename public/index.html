@@ -374,7 +374,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 <section class="scr" id="admin"><div class="wrapx">
 <div class="adtop"><div><div class="ttl">إدارة المسابقة</div><div class="note" id="adWho"></div></div><a href="#">القائمة الرئيسية</a></div>
 <div class="tabs" role="tablist" id="tabs">
-<button role="tab" data-t="ctl" aria-selected="true">التحكم المباشر</button><button role="tab" data-t="qs">الأسئلة</button><button role="tab" data-t="set">المجموعات والوقت</button><button role="tab" data-t="sheets">أوراق الإجابة</button><button role="tab" data-t="graders">المصححون</button><button role="tab" data-t="res">النتائج</button>
+<button role="tab" data-t="ctl" aria-selected="true">التحكم المباشر</button><button role="tab" data-t="qs">الأسئلة</button><button role="tab" data-t="set">المجموعات والوقت</button><button role="tab" data-t="draw">توزيع المعلمين</button><button role="tab" data-t="sheets">أوراق الإجابة</button><button role="tab" data-t="graders">المصححون</button><button role="tab" data-t="res">النتائج</button>
 </div>
 
 <div class="pane on" id="p-ctl">
@@ -416,6 +416,16 @@ body #hubSchool,body .sub{margin-top:.35em}
 <div class="stick"><button class="pri" id="setSave">حفظ الإعدادات</button><span class="note" id="setMsg"></span></div>
 </div>
 
+<div class="pane" id="p-draw">
+<div class="card"><h3>توزيع المعلمين على المجموعات عشوائيا</h3>
+<p class="note" style="margin-top:0">اكتب أسماء المعلمين، اسما في كل سطر، أو اكتفِ بعددهم فيأخذ كل معلم رقما. التوزيع عشوائي ومتوازن: الفرق بين أكبر مجموعة وأصغرها معلم واحد على الأكثر. عدد المجموعات الحالي: <b id="drN">6</b> (يُغيَّر من تبويب «المجموعات والوقت»).</p>
+<div class="drgrid"><label>أسماء المعلمين<textarea id="drNames" rows="9" placeholder="أحمد القنوبي&#10;سالم البلوشي&#10;…"></textarea><span class="note" id="drCount">0 اسما</span></label>
+<div style="display:grid;gap:12px;align-content:start"><label>أو عدد المعلمين فقط<input type="number" id="drCnt" min="2" max="300" placeholder="مثلا 48"></label>
+<button class="pri" id="drGo">توزيع عشوائي</button><button id="drShow">عرض التوزيع على الشاشة</button><button id="drCsv">تنزيل القائمة</button><button id="drClear">مسح التوزيع</button></div></div>
+<p class="note" id="drMsg"></p></div>
+<div class="card"><h3>نتيجة التوزيع</h3><div id="drOut" class="drout"><p class="note">لم يُوزَّع المعلمون بعد.</p></div></div>
+</div>
+
 <div class="pane" id="p-sheets">
 <div class="card"><h3>أوراق الإجابة</h3><div class="prevs"><canvas id="sheetPrev" width="420" height="594"></canvas>
 <div><p style="margin-top:0">ورقة لكل مجموعة، عليها اسمها وشريط مربعات يحمل رقمها، فيعرف التصحيح المجموعة من الصورة وحدها.</p>
@@ -452,6 +462,36 @@ body #hubSchool,body .sub{margin-top:.35em}
 .shoot{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .shoot .pick{font-size:19px;min-height:64px;width:min(100%,340px)}
 </style>
+<style>
+#p-draw label{display:grid;gap:6px}#p-draw input[type=number]{width:100%;box-sizing:border-box}
+.drgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:16px}
+@media (max-width:640px){.drgrid{grid-template-columns:minmax(0,1fr)}}
+#drNames{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;resize:vertical;min-height:180px}
+.drout{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.drout .dg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.drout .dg b{display:block;color:var(--brown);margin-bottom:6px}
+.drout .dg ol{margin:0;padding-inline-start:1.3em;font-size:15px;line-height:1.7}
+#draw .in{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:6.5vh 3vw 3vh;gap:1.4vh}
+#draw .dh{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#draw .dh h2{font-family:"Aref Ruqaa";font-size:clamp(36px,6.4vh,72px);line-height:1.6;margin:0;color:var(--brown)}
+#draw .dh .note{font-size:clamp(14px,2vh,20px)}
+#dGrid{flex:1;min-height:0;display:grid;gap:1.6vh 1.2vw;grid-template-columns:repeat(var(--dc,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.dcard{position:relative;background:var(--paper);border-radius:18px;box-shadow:var(--sh);padding:1.2vh 1vw 1vh;overflow:hidden;display:flex;flex-direction:column;min-height:0;animation:cardin .6s cubic-bezier(.2,1.1,.3,1) both}
+.dcard::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--brown),var(--caramel))}
+.dcard h4{margin:0 0 .6vh;font-family:"Readex Pro";font-weight:600;color:var(--brown);font-size:clamp(14px,2.4vh,24px);display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}.dcard h4 span{overflow:hidden;text-overflow:ellipsis}
+.dcard h4 small{color:var(--mute);font-weight:500;font-size:.75em}
+.dcard ul{list-style:none;margin:0;padding:0;font-size:var(--fs,20px);line-height:1.45;columns:var(--cc,1);column-gap:1vw}
+.dcard li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.dcard li.pop{animation:dpop .55s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes dpop{from{opacity:0;transform:translateY(10px) scale(.85);color:var(--caramel)}}
+.dcard li.new{color:var(--caramel);font-weight:700}.dcard li.hid{visibility:hidden}
+#dFoot{display:flex;gap:12px;justify-content:center;opacity:.6;transition:opacity .3s}#dFoot:hover,#dFoot:focus-within{opacity:1}
+</style>
+<section class="scr" id="draw"><div class="in">
+<div class="dh"><h2>توزيع المجموعات</h2><div class="note" id="dNote"></div></div>
+<div id="dGrid"></div>
+<div id="dFoot"><button id="dAgain">إعادة العرض</button><button id="dBack">رجوع</button></div>
+</div></section>
 <section class="scr" id="grade"><div class="wrapx">
 <div class="flex" style="justify-content:space-between"><div><div class="ttl" style="font-size:40px">تصحيح الأوراق</div><div class="note" id="gWho"></div></div><a href="#">القائمة</a></div>
 <div class="card shoot"><label class="pick">صوّر ورقة إجابة<input type="file" id="shot" accept="image/*" capture="environment"></label>
@@ -548,18 +588,63 @@ let db=null,U=null,role={ready:false,admin:false,write:null,me:null};
 const gname=i=>((cfg.names||[])[i-1]||'').trim()||('المجموعة '+i);
 const tot=()=>Math.min(session.count||Q.length,Q.length);
 const EMBLEM='<svg viewBox="0 0 100 100" aria-label="شعار"><circle cx="50" cy="50" r="46" fill="none" stroke="#4a2d1b" stroke-width="3"/><path d="M50 74V30M50 40c-8-10-18-10-22-4 6 0 14 2 22 10M50 40c8-10 18-10 22-4-6 0-14 2-22 10" fill="none" stroke="#b5834c" stroke-width="3" stroke-linecap="round"/></svg>';
+/* ---------- random draw of teachers into groups ---------- */
+let draw=store.get('draw',null);
+function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeDraw(names,n){const order=shuffle(names.slice());const start=rnd(n);const g=shuffle(Array.from({length:n},(_,i)=>i+1));
+ return {n,at:Date.now(),list:order.map((name,i)=>({name,g:g[(start+i)%n]}))}}
+function drawGroupsOf(d){const by={};for(let k=1;k<=d.n;k++)by[k]=[];d.list.forEach(x=>{(by[x.g]=by[x.g]||[]).push(x.name)});Object.values(by).forEach(a=>a.sort((p,q)=>p.localeCompare(q,'ar',{numeric:true})));return by}
+function drNames(){return $('#drNames').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+function drawDrawAdmin(){$('#drN').textContent=cfg.n;const ta=$('#drNames');if(draw&&!ta.value&&draw.list.some(x=>!/^المعلم \d+$/.test(x.name)))ta.value=draw.list.map(x=>x.name).sort((a,b)=>a.localeCompare(b,'ar',{numeric:true})).join('\n');$('#drCount').textContent=drNames().length+' اسما';
+ const o=$('#drOut');if(!draw){o.innerHTML='<p class="note">لم يُوزَّع المعلمون بعد.</p>';return}const by=drawGroupsOf(draw);
+ o.innerHTML=Object.keys(by).map(k=>'<div class="dg"><b>'+esc(gname(+k))+' · '+by[k].length+'</b><ol>'+by[k].map(nm=>'<li>'+esc(nm)+'</li>').join('')+'</ol></div>').join('')+(draw.n!==cfg.n?'<p class="note err" style="grid-column:1/-1">هذا التوزيع على '+draw.n+' مجموعات، والعدد الحالي '+cfg.n+'. أعد التوزيع.</p>':'')}
+async function saveDraw(d){draw=d;if(d)store.set('draw',d);else{try{localStorage.removeItem('hm_draw')}catch(e){}}
+ if(db){try{if(d)await db.doc('config/draw').set(d);else await db.doc('config/draw').delete();return true}catch(e){return false}}return true}
+$('#drNames').oninput=()=>{$('#drCount').textContent=drNames().length+' اسما'};
+$('#drGo').onclick=async()=>{const m=$('#drMsg');let names=drNames();const c=+$('#drCnt').value||0;
+ if(!names.length&&c>=2)names=Array.from({length:Math.min(300,c)},(_,i)=>'المعلم '+(i+1));
+ if(names.length<2){m.innerHTML='<span class="err">اكتب أسماء المعلمين أو عددهم أولا.</span>';return}
+ const dup=names.filter((x,i)=>names.indexOf(x)!==i);if(dup.length){m.innerHTML='<span class="err">اسم مكرر: '+esc(dup[0])+'. ميّز الاسمين.</span>';return}
+ if(draw&&!(await ask('يوجد توزيع سابق. هل تعيد التوزيع من جديد؟')))return;
+ const ok=await saveDraw(makeDraw(names,cfg.n));drawDrawAdmin();m.innerHTML=ok?'<span class="ok">وُزّع '+names.length+' معلما على '+cfg.n+' مجموعات.</span> اضغط «عرض التوزيع على الشاشة».':'<span class="err">حُفظ على هذا الجهاز فقط.</span>'};
+$('#drShow').onclick=()=>{if(!draw){$('#drMsg').textContent='وزّع المعلمين أولا.';return}sendCmd('draw',$('#drMsg'))};
+$('#drClear').onclick=async()=>{if(!draw)return;if(!(await ask('مسح التوزيع الحالي؟')))return;await saveDraw(null);$('#drNames').value='';drawDrawAdmin();$('#drMsg').textContent='مُسح التوزيع.'};
+$('#drCsv').onclick=async()=>{if(!draw){$('#drMsg').textContent='وزّع المعلمين أولا.';return}const rows=[['الرقم','المعلم','المجموعة']];
+ draw.list.slice().sort((a,b)=>a.g-b.g||a.name.localeCompare(b.name,'ar',{numeric:true})).forEach((x,i)=>rows.push([i+1,x.name,gname(x.g)]));
+ await dl('توزيع المعلمين على المجموعات.csv','﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),$('#drMsg'))};
+let drawTimers=[];
+function showDraw(animate){drawTimers.forEach(clearTimeout);drawTimers=[];show('draw');const G=$('#dGrid');
+ if(!draw){G.innerHTML='';$('#dNote').textContent='لم يُوزَّع المعلمون بعد.';return}
+ const n=draw.n,by=drawGroupsOf(draw),maxPer=Math.max(1,...Object.values(by).map(a=>a.length));
+ const dc=n<=3?n:n<=4?4:n<=6?3:n<=8?4:n<=10?5:6;
+ G.style.setProperty('--dc',dc);G.style.setProperty('--cc',1);
+ $('#dNote').textContent=draw.list.length+' معلما على '+n+' مجموعات';
+ G.innerHTML=Object.keys(by).map((k,i)=>'<div class="dcard" style="animation-delay:'+(i*.05)+'s"><h4><span>'+esc(gname(+k))+'</span><small data-c="'+k+'">'+(animate?0:by[k].length)+'</small></h4><ul data-g="'+k+'">'+by[k].map(nm=>'<li'+(animate?' class="hid"':'')+' data-n="'+esc(nm)+'">'+esc(nm)+'</li>').join('')+'</ul></div>').join('');
+ const over=()=>[...G.querySelectorAll('.dcard')].some(c=>c.scrollHeight>c.clientHeight+1||[...c.querySelectorAll('li')].some(l=>l.scrollWidth>l.clientWidth+1));
+ let fs=30;G.style.setProperty('--fs',fs+'px');
+ while(fs>11&&over()){fs-=1;G.style.setProperty('--fs',fs+'px')}
+ if(fs<=13&&maxPer>6){G.style.setProperty('--cc',2);fs=24;G.style.setProperty('--fs',fs+'px');while(fs>10&&over()){fs-=1;G.style.setProperty('--fs',fs+'px')}}
+ if(!animate)return;
+ G.querySelectorAll('ul').forEach(u=>u.innerHTML='');
+ const seq=draw.list.slice(),step=Math.max(70,Math.min(420,7000/seq.length)),cnt={};
+ seq.forEach((x,i)=>drawTimers.push(setTimeout(()=>{const ul=G.querySelector('ul[data-g="'+x.g+'"]');if(!ul)return;G.querySelectorAll('li.new').forEach(e=>e.classList.remove('new'));
+  const li=document.createElement('li');li.className='pop new';li.textContent=x.name;ul.appendChild(li);
+  cnt[x.g]=(cnt[x.g]||0)+1;G.querySelector('small[data-c="'+x.g+'"]').textContent=cnt[x.g];tone(520+(x.g*37)%400,.09,'triangle',.06);
+  if(i===seq.length-1)drawTimers.push(setTimeout(()=>{G.querySelectorAll('ul').forEach(u=>[...u.children].sort((p,q)=>p.textContent.localeCompare(q.textContent,'ar',{numeric:true})).forEach(l=>{l.classList.remove('new','pop');u.appendChild(l)}));chime()},1200))},700+i*step)))}
+$('#dAgain').onclick=()=>showDraw(true);$('#dBack').onclick=()=>show('welcome');
 let logoURL=null,logoFor=null;function logoSrc(){if(!logo)return null;if(logoFor!==logo){logoFor=logo;if(logoURL&&logoURL.startsWith('blob:'))URL.revokeObjectURL(logoURL);logoURL=logo;if(logo.startsWith('data:')){try{const [h,b]=logo.split(','),m=h.slice(5).split(';')[0],bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);logoURL=URL.createObjectURL(new Blob([u],{type:m}))}catch(e){}}}return logoURL}
 function paintLogos(){const ls=logoSrc();const h=ls?'<img alt="شعار المدرسة" src="'+ls+'">':EMBLEM;['#logoBox','#miniLogo','#adLogo','#hubLogo'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h});$('#schoolName').textContent=cfg.school;$('#hubSchool').textContent=cfg.school}
 
 /* ---------- screens & routing ---------- */
-const SCR=['hub','welcome','groups','run','end','results','win','review','admin','grade','deny'];
-const DISPLAY=['welcome','groups','run','end','results','win','review'];
+const SCR=['hub','welcome','groups','run','end','results','win','review','admin','grade','deny','draw'];
+const DISPLAY=['welcome','groups','run','end','results','win','review','draw'];
 let cur='hub',isDisplay=false;
 function show(id){SCR.forEach(s=>$('#'+s).classList.toggle('on',s===id));cur=id;if(DISPLAY.includes(id))isDisplay=true;
  if(id==='results')drawBoard();if(id==='end')drawRecv();if(id==='grade')drawGradeHead();if(id==='admin')openAdmin();if(id==='hub')drawHub()}
 function deny(t,p){$('#denyT').textContent=t;$('#denyP').textContent=p;show('deny')}
 function route(){const h=location.hash.slice(1);
- if(h==='show'){if(role.ready&&!role.admin){if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('شاشة العرض للإدارة فقط','افتح شاشة العرض من حساب منظّم المسابقة، فهي التي تتحكم بالمسابقة.');return}if(!['welcome','groups','run','end'].includes(cur))show(session.state==='ended'?'end':'welcome');return}
+ if(h==='show'){if(role.ready&&!role.admin){if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('شاشة العرض للإدارة فقط','افتح شاشة العرض من حساب منظّم المسابقة، فهي التي تتحكم بالمسابقة.');return}if(!['welcome','groups','run','end','draw'].includes(cur))show(session.state==='ended'?'end':'welcome');return}
  if(h==='results'){show('results');return}
  if(h==='admin'){if(!role.ready){show('hub');return}if(role.admin)show('admin');else if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('هذه الصفحة للإدارة فقط','حسابك لا يملك صلاحية الإدارة على هذه المسابقة. اطلب من منظّم المسابقة أن يضيفك «محررا».');return}
  if(h==='grade'){if(role.ready&&!role.admin&&role.write===false){deny('لا تملك صلاحية التصحيح','اطلب من إدارة المسابقة أن تضيف حسابك بصلاحية تسمح بالإضافة.');return}show('grade');return}
@@ -661,6 +746,7 @@ function runCmd(c){if(!isDisplay)return;
  else if(c==='end'){if(cur==='run')finish(shownCount())}
  else if(c==='results'){$('#dlg').classList.remove('on');show('results')}
  else if(c==='winner'){$('#dlg').classList.remove('on');winReveal()}
+ else if(c==='draw'){$('#dlg').classList.remove('on');showDraw(true)}
  else if(c==='welcome'){cancelAnimationFrame(raf);phase='idle';$('#pause').classList.remove('on');$('#trans').classList.remove('on');show('welcome')}}
 async function sendCmd(c,msgEl){if(!db){msgEl.textContent='الاتصال غير متاح. افتح الصفحة وأنت مسجّل الدخول.';return}
  try{await db.doc('session/cmd').set({c,id:Math.random().toString(36).slice(2),at:Date.now()});msgEl.textContent='أُرسل الأمر إلى شاشة العرض.'}catch(e){msgEl.textContent='تعذّر إرسال الأمر. تأكد من صلاحية الإدارة.'}}
@@ -745,7 +831,7 @@ async function dl(name,data,el){let d=null;try{d=window.claude?await claude.use(
 let tab='ctl',draft=null,draftDirty=false;
 function openAdmin(){$('#adWho').textContent=role.me&&role.me.name?('مرحبا '+role.me.name):'';selTab(tab)}
 function selTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
- if(t==='ctl')drawLive();if(t==='qs'&&(!draft||!draftDirty))loadDraft();if(t==='set')drawSet();if(t==='sheets')drawSheets();if(t==='graders')drawGraders();if(t==='res')drawResAdmin()}
+ if(t==='ctl')drawLive();if(t==='qs'&&(!draft||!draftDirty))loadDraft();if(t==='set')drawSet();if(t==='sheets')drawSheets();if(t==='graders')drawGraders();if(t==='res')drawResAdmin();if(t==='draw')drawDrawAdmin()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)selTab(b.dataset.t)};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;const el=b.closest('.pane')&&b.closest('#p-res')?$('#resMsg'):$('#cmdMsg');
  if(c==='start'&&session.state!=='idle'&&session.state!=='ended'&&!(await ask('المسابقة جارية الآن. هل تبدأ من السؤال الأول من جديد؟')))return;
@@ -906,6 +992,8 @@ route();
  role.ready=true;drawHub();route();
  const d=await claude.use('db');if(!d)return;db=d;
  const c=await db.doc('config/main').get();if(c.exists){cfg=Object.assign(cfg,c.data());store.set('cfg',cfg);if(cur!=='run'){QSEC=+cfg.qsec||QSEC;TSEC=+cfg.tsec||TSEC}gN=cfg.n}
+ const dr=await db.doc('config/draw').get();if(dr.exists&&dr.data().list){draw=dr.data();store.set('draw',draw)}
+ db.doc('config/draw').onSnapshot(s=>{draw=s.exists&&s.data().list?s.data():null;if(draw)store.set('draw',draw);if(cur==='admin'&&tab==='draw')drawDrawAdmin()},()=>{});
  const lg=await db.doc('config/logo').get();if(lg.exists&&lg.data().data){logo=lg.data().data;store.set('logo',logo)}
  const bk=await db.doc('bank/main').get();if(bk.exists&&validBank(bk.data().qs)&&cur!=='run'){Q=bk.data().qs;store.set('bank',Q)}
  paintLogos();if(cur==='groups'||cur==='welcome')drawGroups();paintTimes();
