@@ -80,6 +80,9 @@ const STATIC = {};
   const raw = fs.readFileSync(path.join(ROOT, f));
   STATIC[u] = { raw, gz: ty.startsWith('image') ? null : zlib.gzipSync(raw), ty };
 });
+fs.readdirSync(path.join(ROOT, 'public', 'fonts')).forEach(f => {
+  if (/\.woff2$/.test(f)) STATIC['/fonts/' + f] = { raw: fs.readFileSync(path.join(ROOT, 'public', 'fonts', f)), gz: null, ty: 'font/woff2' };
+});
 function readBody(req, cb) {
   let n = 0; const parts = [];
   req.on('data', ch => { n += ch.length; if (n > 3e6) { req.destroy(); return; } parts.push(ch); });
