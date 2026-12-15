@@ -57,34 +57,10 @@ systemctl restart hasad
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q active; then ufw allow "$HM_PORT"/tcp >/dev/null; fi
 sleep 2
 
-# Public HTTPS link through a Cloudflare quick tunnel (opens from any phone or network)
-if ! command -v cloudflared >/dev/null 2>&1; then
-  ARCH=$(dpkg --print-architecture)
-  curl -fsSL -o /tmp/cloudflared.deb "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$ARCH.deb"
-  dpkg -i /tmp/cloudflared.deb >/dev/null
-fi
-cat > /etc/systemd/system/hasad-tunnel.service <<TUN
-[Unit]
-Description=Hasad Al-Marifa public link
-After=network-online.target hasad.service
-
-[Service]
-ExecStart=$(command -v cloudflared) tunnel --no-autoupdate --url http://localhost:$HM_PORT
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-TUN
-systemctl daemon-reload
-systemctl enable hasad-tunnel >/dev/null 2>&1
-systemctl restart hasad-tunnel
-LINK=""
-for i in $(seq 1 40); do
-  LINK=$(journalctl -u hasad-tunnel --since "-3min" --no-pager 2>/dev/null | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | tail -1 || true)
-  [ -n "$LINK" ] && break
-  sleep 1
-done
+# Public HTTPS link: the site name proxied to this server by Caddy (see README)
+systemctl disable --now hasad-tunnel >/dev/null 2>&1 || true
+LINK=$(grep -rhoE '^hasad\.[a-z0-9.-]+' /opt/*/deploy/Caddyfile* 2>/dev/null | head -1)
+[ -n "$LINK" ] && LINK="https://$LINK"
 
 IP=$(curl -fsS -4 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')
 ADMIN=$(sed -n 's/.*"admin": *"\([^"]*\)".*/\1/p' /var/lib/hasad/keys.json)
