@@ -9,8 +9,6 @@ curl -fsSL https://raw.githubusercontent.com/am940022-del/hasad-almarifa/main/in
 ```
 
 الموقع يعمل على المنفذ 8080: `http://IP:8080`
-```
-```
 
 يطبع الأمر في نهايته رابط الموقع وكلمة مرور الإدارة ورابط المصححين.
 
