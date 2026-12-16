@@ -109,6 +109,10 @@ const server = http.createServer((req, res) => {
     if (gz) { h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }
     res.writeHead(200, h); return res.end(gz ? s.gz : s.raw);
   }
+  if (req.method === 'GET' && (p === '/solo' || p === '/solo/')) {
+    const b = db['bank/main'] && Array.isArray(db['bank/main'].qs) && db['bank/main'].qs.length ? db['bank/main'].qs : DEFAULT_Q;
+    return send(res, 200, PAGE.replace('"__HM_BANK__"', JSON.stringify(b).replace(/</g, '\\u003c')), 'text/html; charset=utf-8', req);
+  }
   if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, page(role), 'text/html; charset=utf-8', req);
 
   if (req.method === 'GET' && p.startsWith('/g/')) {

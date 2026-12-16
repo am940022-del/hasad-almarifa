@@ -398,6 +398,10 @@ body #hubSchool,body .sub{margin-top:.35em}
 </div>
 
 <div class="pane on" id="p-ctl">
+<div class="card" id="soloCard"><div class="flex" style="justify-content:space-between;align-items:center;gap:16px"><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">الاختبار الفردي</h3><p class="note" style="margin:0">رابط مستقل يجيب فيه كل معلم وحده، وتظهر له النتيجة بعد كل سؤال مع نص المرجع. لا يحتوي على أي أزرار للإدارة.</p>
+<div class="note" id="soloUrl" style="direction:ltr;word-break:break-all;user-select:all;-webkit-user-select:all;margin-top:8px;color:var(--brown);font-weight:600"></div>
+<div class="flex" style="margin-top:8px"><button id="soloCopy">نسخ الرابط</button><a class="btnlink" id="soloOpen" target="_blank" rel="noopener">فتح الاختبار</a><span class="note" id="soloMsg"></span></div>
+<p class="note" style="margin:8px 0 0">تنبيه: الرابط يعرض الإجابات الصحيحة بعد كل سؤال، فلا ترسله قبل مسابقة تستخدم الأسئلة نفسها.</p></div><div class="qr" id="soloQr" style="width:130px"></div></div></div>
 <div class="card live"><div><div class="st" id="lvState">المسابقة لم تبدأ</div><div class="big" id="lvQ">—</div><div class="note" id="lvSub">افتح «شاشة العرض» على لابتوب العرض، ثم تحكّم بها من هنا.</div></div>
 <div class="dial" style="width:150px"><svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="52"/><circle class="pr" id="lvRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"/></svg><div class="nm" id="lvT" style="font-size:48px">—</div></div></div>
 <div class="card"><h3>أوامر شاشة العرض</h3>
@@ -515,6 +519,48 @@ body #hubSchool,body .sub{margin-top:.35em}
 .dcard li.new{color:var(--caramel);font-weight:700}.dcard li.hid{visibility:hidden}
 #dFoot{display:flex;gap:12px;justify-content:center;opacity:.6;transition:opacity .3s}#dFoot:hover,#dFoot:focus-within{opacity:1}
 </style>
+<style>
+#solo{background:var(--milk)}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--caramel);border-radius:14px;color:var(--brown);font-weight:600;text-decoration:none;background:#fff}
+#solo .in{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:4vh 16px 5vh;gap:16px}
+.sw{width:min(760px,100%)}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shead .lg{width:54px;height:54px}.shead .lg img,.shead .lg svg{width:100%;height:100%;object-fit:contain}
+.shead h1{font-family:"Aref Ruqaa";font-size:clamp(28px,5vw,44px);line-height:1.6;margin:0;color:var(--brown)}
+.sbox{background:var(--paper);border-radius:22px;box-shadow:var(--sh);padding:clamp(18px,4vw,30px)}
+.sstat{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
+.sstat b{color:var(--brown);font-family:"Readex Pro"}
+.sbar{height:8px;border-radius:99px;background:#eadcc7;overflow:hidden;margin:10px 0 18px}.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brown),var(--caramel));transition:width .5s}
+.ssec{font-size:13px;color:var(--caramel);font-weight:600;margin-bottom:6px}
+.sq{font-size:clamp(19px,3.4vw,24px);font-weight:700;line-height:1.7;color:var(--ink);margin:0 0 16px}
+.sopts{display:grid;gap:10px}
+.so{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;font:inherit;font-size:clamp(16px,2.8vw,18px);color:var(--ink);cursor:pointer;box-shadow:none;transition:border-color .15s,background .15s,transform .1s}
+.so b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f3e9da;color:var(--brown);font-family:"Readex Pro"}
+.so:hover:not(:disabled){border-color:var(--caramel)}.so:active:not(:disabled){transform:scale(.99)}
+.so.sel{border-color:var(--brown);background:#fbf4ea}.so.sel b{background:var(--brown);color:var(--milk)}
+.so.ok{border-color:#2e7d4f;background:#eaf6ef}.so.ok b{background:#2e7d4f;color:#fff}
+.so.bad{border-color:#b3261e;background:#fbeceb}.so.bad b{background:#b3261e;color:#fff}
+.so:disabled{cursor:default}.so.dim{opacity:.55}
+.sfb{margin-top:16px;border-radius:16px;padding:14px 16px;display:none;animation:cardin .4s both}
+.sfb.on{display:block}.sfb.good{background:#eaf6ef;border:1px solid #bfe3cc}.sfb.wrong{background:#fdf3e7;border:1px solid #ecd2ad}
+.sfb h4{margin:0 0 6px;font-size:18px}.sfb.good h4{color:#2e7d4f}.sfb.wrong h4{color:#b3261e}
+.sfb .src{font-size:16px;line-height:1.85;color:var(--ink)}.sfb .ref{font-size:13px;color:var(--mute);margin-top:6px}
+.sact{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.sact button{min-height:54px;padding:0 32px;font-size:18px}
+.sres{text-align:center}.sres .big{font-family:"Readex Pro";font-weight:700;font-size:clamp(64px,14vw,110px);color:var(--brown);line-height:1}
+.sres .big small{font-size:.35em;color:var(--mute)}
+.sres .lvl{font-family:"Aref Ruqaa";font-size:clamp(28px,5vw,40px);line-height:1.6;color:var(--caramel)}
+.swl{text-align:start;margin-top:18px;display:grid;gap:10px}
+.swl .it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.swl .it p{margin:0 0 6px;font-weight:600}.swl .it .c{color:#2e7d4f;font-size:15px}.swl .it .y{color:#b3261e;font-size:15px}.swl .it .s{font-size:14px;color:var(--mute);line-height:1.8;margin-top:4px}
+#sName{width:100%;box-sizing:border-box;min-height:54px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:18px;background:#fff;margin:6px 0 14px}
+.sintro p{line-height:1.9;color:var(--mute);margin:0 0 10px}
+</style>
+<section class="scr" id="solo"><div class="in"><div class="sw">
+<div class="shead"><h1>حصاد المعرفة</h1><div class="lg" id="soloLogo"></div></div>
+<p class="note" id="soloSchool" style="margin:0 0 14px"></p>
+<div class="sbox" id="soloBox"></div>
+</div></div></section>
 <section class="scr" id="draw"><div class="in">
 <div class="dh"><h2>توزيع المجموعات</h2><div class="note" id="dNote"></div></div>
 <div id="dGrid"></div>
@@ -550,6 +596,7 @@ body #hubSchool,body .sub{margin-top:.35em}
 <script>
 (function(){
 var me={role:'none'},cache={},ready,docL={},colL=[];
+window.HM_SOLO_URL=location.origin+'/solo';
 function q(s){return document.querySelector(s)}
 function snap(p){var v=cache[p];return {id:p.split('/').pop(),exists:v!==undefined,data:function(){return v===undefined?undefined:JSON.parse(JSON.stringify(v))},metadata:{fromCache:false}}}
 function fire(p){(docL[p]||[]).forEach(function(f){f(snap(p))});colL.forEach(function(c){if(p.indexOf(c.pre+'/')===0)c.f(colSnap(c.pre))})}
@@ -695,17 +742,50 @@ function showDraw(animate){drawTimers.forEach(clearTimeout);drawTimers=[];show('
   cnt[x.g]=(cnt[x.g]||0)+1;G.querySelector('small[data-c="'+x.g+'"]').textContent=cnt[x.g];tone(520+(x.g*37)%400,.09,'triangle',.06);
   if(i===seq.length-1)drawTimers.push(setTimeout(()=>{G.querySelectorAll('ul').forEach(u=>[...u.children].sort((p,q)=>p.classList.contains('adm')-q.classList.contains('adm')||p.textContent.localeCompare(q.textContent,'ar',{numeric:true})).forEach(l=>{l.classList.remove('new','pop');u.appendChild(l)}));chime()},1200))},700+i*step)))}
 $('#dAgain').onclick=()=>showDraw(true);$('#dBack').onclick=()=>show('welcome');
+/* ---------- individual (solo) quiz ---------- */
+let S=null;
+function soloStart(){show('solo');paintLogos();const nm=store.get('soloName','');
+ $('#soloBox').innerHTML='<div class="sintro"><h2 style="margin:0 0 8px;color:var(--brown)">الاختبار الفردي</h2><p>'+Q.length+' سؤالا عن أنظمة العمل المدرسي ومهام المعلم. اختر إجابة ثم اضغط «تأكيد الإجابة» لتعرف النتيجة فورا، ومعها نص المرجع إذا أخطأت.</p>'+
+ '<label for="sName" class="note">اسمك (اختياري)</label><input id="sName" autocomplete="name" value="'+esc(nm)+'" placeholder="اكتب اسمك"><div class="sact" style="justify-content:stretch"><button class="pri" id="sGo" style="flex:1">ابدأ الاختبار</button></div></div>';
+ $('#sGo').onclick=()=>{store.set('soloName',$('#sName').value.trim());S={i:0,sel:-1,done:false,ans:[],score:0};soloQ()}}
+function soloQ(){const q=Q[S.i],n=Q.length;S.sel=-1;S.done=false;
+ $('#soloBox').innerHTML='<div class="sstat"><span>السؤال <b>'+(S.i+1)+'</b> من '+n+'</span><span>الإجابات الصحيحة <b id="sSc">'+S.score+'</b></span></div><div class="sbar"><i id="sBar"></i></div>'+
+ (q.sec?'<div class="ssec">'+esc(q.sec)+'</div>':'')+'<p class="sq">'+esc(q.q)+'</p><div class="sopts" role="radiogroup">'+q.o.map((o,k)=>'<button class="so" role="radio" aria-checked="false" data-k="'+k+'"><b>'+L[k]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>'+
+ '<div class="sfb" id="sFb" aria-live="polite"></div><div class="sact"><button class="pri" id="sNext" disabled>تأكيد الإجابة</button></div>';
+ requestAnimationFrame(()=>{$('#sBar').style.width=(S.i/n*100)+'%'});
+ $('.sopts').onclick=e=>{const b=e.target.closest('.so');if(!b||S.done)return;S.sel=+b.dataset.k;document.querySelectorAll('.so').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-checked',String(on))});$('#sNext').disabled=false};
+ $('#sNext').onclick=()=>{if(!S.done)soloCheck();else soloNext()};
+ window.scrollTo({top:0,behavior:'smooth'})}
+function soloCheck(){if(S.sel<0)return;const q=Q[S.i],ok=S.sel===q.a;S.done=true;S.ans[S.i]=S.sel;if(ok)S.score++;
+ document.querySelectorAll('.so').forEach(x=>{const k=+x.dataset.k;x.disabled=true;x.classList.remove('sel');if(k===q.a)x.classList.add('ok');else if(k===S.sel)x.classList.add('bad');else x.classList.add('dim')});
+ $('#sSc').textContent=S.score;$('#sBar').style.width=((S.i+1)/Q.length*100)+'%';
+ const fb=$('#sFb');fb.className='sfb on '+(ok?'good':'wrong');
+ fb.innerHTML=ok?'<h4>إجابة صحيحة</h4>'+(q.exp?'<div class="src">'+esc(q.exp)+'</div>':'')+(q.ref?'<div class="ref">المرجع: '+esc(q.ref)+'</div>':''):
+  '<h4>إجابة خاطئة</h4><div class="src"><b>الصحيح: '+L[q.a]+') '+esc(q.o[q.a])+'</b></div>'+(q.exp?'<div class="src" style="margin-top:6px">من المرجع: '+esc(q.exp)+'</div>':'')+(q.ref?'<div class="ref">المرجع: '+esc(q.ref)+'</div>':'');
+ tone(ok?660:220,.25,ok?'triangle':'sawtooth',.08);
+ $('#sNext').textContent=S.i<Q.length-1?'السؤال التالي':'عرض النتيجة';fb.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function soloNext(){if(S.i<Q.length-1){S.i++;soloQ()}else soloEnd()}
+function soloEnd(){const n=Q.length,p=Math.round(S.score/n*100),nm=store.get('soloName','');
+ const lvl=p>=90?'ممتاز':p>=75?'جيد جدا':p>=60?'جيد':p>=50?'مقبول':'تحتاج إلى مراجعة';
+ const wrong=Q.map((q,i)=>({q,i,y:S.ans[i]})).filter(x=>x.y!==x.q.a);
+ $('#soloBox').innerHTML='<div class="sres">'+(nm?'<p class="note" style="margin:0 0 6px">'+esc(nm)+'</p>':'')+'<div class="big">'+S.score+'<small> / '+n+'</small></div><div class="lvl">'+lvl+' · '+p+'%</div>'+
+ '<div class="sact" style="justify-content:center"><button class="pri" id="sAgain">إعادة الاختبار</button></div></div>'+
+ (wrong.length?'<h3 style="margin:22px 0 0;color:var(--brown)">مراجعة الأسئلة الخاطئة ('+wrong.length+')</h3><div class="swl">'+wrong.map(x=>'<div class="it"><p>'+(x.i+1)+'. '+esc(x.q.q)+'</p><div class="y">إجابتك: '+L[x.y]+') '+esc(x.q.o[x.y])+'</div><div class="c">الصحيح: '+L[x.q.a]+') '+esc(x.q.o[x.q.a])+'</div>'+(x.q.exp?'<div class="s">'+esc(x.q.exp)+'</div>':'')+'</div>').join('')+'</div>':'<p style="text-align:center;margin-top:16px">أجبت عن جميع الأسئلة إجابة صحيحة.</p>');
+ $('#sAgain').onclick=()=>{S={i:0,sel:-1,done:false,ans:[],score:0};soloQ()};fanfare();window.scrollTo({top:0,behavior:'smooth'})}
+addEventListener('keydown',e=>{if(cur!=='solo'||!S||e.target.closest('input,textarea'))return;const k={'1':0,'2':1,'3':2,'4':3}[e.key];if(k!==undefined&&!S.done){const b=document.querySelector('.so[data-k="'+k+'"]');if(b)b.click()}else if(e.key==='Enter'&&!$('#sNext')?.disabled){$('#sNext')?.click()}});
 let logoURL=null,logoFor=null;function logoSrc(){if(!logo)return null;if(logoFor!==logo){logoFor=logo;if(logoURL&&logoURL.startsWith('blob:'))URL.revokeObjectURL(logoURL);logoURL=logo;if(logo.startsWith('data:')){try{const [h,b]=logo.split(','),m=h.slice(5).split(';')[0],bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);logoURL=URL.createObjectURL(new Blob([u],{type:m}))}catch(e){}}}return logoURL}
-function paintLogos(){const ls=logoSrc();const h=ls?'<img alt="شعار المدرسة" src="'+ls+'">':EMBLEM;['#logoBox','#miniLogo','#adLogo','#hubLogo'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h});$('#schoolName').textContent=cfg.school;$('#hubSchool').textContent=cfg.school}
+function paintLogos(){const ls=logoSrc();const h=ls?'<img alt="شعار المدرسة" src="'+ls+'">':EMBLEM;['#logoBox','#miniLogo','#adLogo','#hubLogo','#soloLogo'].forEach(s=>{const e=$(s);if(e)e.innerHTML=h});$('#schoolName').textContent=cfg.school;$('#soloSchool').textContent=cfg.school;$('#hubSchool').textContent=cfg.school}
 
 /* ---------- screens & routing ---------- */
-const SCR=['hub','welcome','groups','run','end','results','win','review','admin','grade','deny','draw'];
+const SCR=['hub','welcome','groups','run','end','results','win','review','admin','grade','deny','draw','solo'];
 const DISPLAY=['welcome','groups','run','end','results','win','review','draw'];
 let cur='hub',isDisplay=false;
 function show(id){SCR.forEach(s=>$('#'+s).classList.toggle('on',s===id));cur=id;if(DISPLAY.includes(id))isDisplay=true;
  if(id==='results')drawBoard();if(id==='end')drawRecv();if(id==='grade')drawGradeHead();if(id==='admin')openAdmin();if(id==='hub')drawHub()}
 function deny(t,p){$('#denyT').textContent=t;$('#denyP').textContent=p;show('deny')}
-function route(){let h=location.hash.slice(1);
+function route(){let h=location.hash.slice(1);if(/\/solo\/?$/.test(location.pathname))h='solo';
+ if(h==='solo'){if(cur!=='solo')soloStart();return}
+ if(cur==='solo'&&window.HM_SOLO_ONLY)return;
  if(h==='show'){if(role.ready&&role.admin&&!isDisplay&&(session.state==='running'||session.state==='paused')){isDisplay=true;phase='idle';session=Object.assign(session,{state:'idle',idx:0});store.set('session',session);pushLive()}if(role.ready&&!role.admin){if(window.HM_LOGIN){show('hub');HM_LOGIN()}else deny('شاشة العرض للإدارة فقط','افتح شاشة العرض من حساب منظّم المسابقة، فهي التي تتحكم بالمسابقة.');return}if(!['welcome','groups','run','end','draw'].includes(cur))show(session.state==='ended'?'end':'welcome');return}
  if(h==='results'){show('results');return}
  if(h.startsWith('admin/')){const tb=h.slice(6);if(['ctl','qs','draw','set','sheets','graders','res'].includes(tb))tab=tb;h='admin'}
@@ -908,7 +988,10 @@ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const c=b.d
  if(c==='restart'&&!(await ask('بدء مسابقة جديدة من البداية؟ ستُمسح الدرجات المرصودة وترجع الشاشة للترحيب.')))return;sendCmd(c,el)});
 /* live status */
 let lvTimer=0;
-function drawLive(){clearInterval(lvTimer);const s=session,lab={idle:'المسابقة لم تبدأ',running:'المسابقة جارية',paused:'متوقفة مؤقتا',ended:'انتهت المسابقة'};
+const soloLink=()=>window.HM_SOLO_URL||(APP_URL+'#solo');
+function drawSoloCard(){const u=soloLink();$('#soloUrl').textContent=u;$('#soloOpen').href=u;try{const q=qrcode(0,'M');q.addData(u);q.make();$('#soloQr').innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}}
+$('#soloCopy').onclick=async()=>{const u=soloLink();let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}$('#soloMsg').textContent=ok?'نُسخ الرابط.':'انسخ الرابط الظاهر يدويا.'};
+function drawLive(){drawSoloCard();clearInterval(lvTimer);const s=session,lab={idle:'المسابقة لم تبدأ',running:'المسابقة جارية',paused:'متوقفة مؤقتا',ended:'انتهت المسابقة'};
  const fresh=s.at&&Date.now()-s.at<6*3600e3;
  $('#lvState').textContent=lab[s.state]||'—';$('#lvQ').textContent=s.state==='idle'?'—':('السؤال '+((s.idx||0)+1)+' / '+(s.qn||Q.length));
  $('#lvSub').textContent=s.state==='ended'?('تُحتسب '+tot()+' سؤالا · وصلت '+Object.keys(results).length+' من '+cfg.n+' أوراق'):s.phase==='trans'?'انتقال إلى السؤال التالي':s.state==='running'||s.state==='paused'?'السؤال معروض على الشاشة':'افتح «شاشة العرض» على لابتوب العرض، ثم تحكّم بها من هنا.';
@@ -920,6 +1003,7 @@ function drawQs(){$('#qCount').textContent=draft.length+' سؤالا';$('#qAdd')
  $('#qList').innerHTML='<datalist id="secList">'+secs.map(s=>'<option value="'+esc(s)+'">').join('')+'</datalist>'+draft.map((q,i)=>'<details class="qed" data-i="'+i+'"'+(q._open?' open':'')+'><summary><b>'+(i+1)+'</b><span>'+esc(q.q||'سؤال جديد')+'</span><em>'+L[q.a]+'</em></summary><div class="qbody2">'+
  '<label>نص السؤال<textarea data-f="q">'+esc(q.q)+'</textarea></label>'+
  q.o.map((o,k)=>'<div class="orow"><input type="radio" name="a'+i+'" data-f="a" value="'+k+'"'+(q.a===k?' checked':'')+' aria-label="الإجابة الصحيحة '+L[k]+'"><b>'+L[k]+'</b><input type="text" data-f="o'+k+'" value="'+esc(o)+'" aria-label="الخيار '+L[k]+'"></div>').join('')+
+ '<label>نص المرجع (يظهر في الاختبار الفردي عند الخطأ)<textarea data-f="exp" rows="2">'+esc(q.exp||'')+'</textarea></label>'+
  '<div class="flex" style="align-items:stretch"><label style="flex:2;min-width:200px">المحور<input type="text" data-f="sec" list="secList" value="'+esc(q.sec||'')+'"></label><label style="flex:2;min-width:200px">المرجع<input type="text" data-f="ref" value="'+esc(q.ref||'')+'"></label></div>'+
  '<div class="qtools"><button data-x="up"'+(i===0?' disabled':'')+'>نقل لأعلى</button><button data-x="down"'+(i===draft.length-1?' disabled':'')+'>نقل لأسفل</button><button data-x="dup"'+(draft.length>=60?' disabled':'')+'>تكرار</button><button data-x="del">حذف</button></div></div></details>').join('')}
 $('#qList').oninput=e=>{const d=e.target.closest('.qed');if(!d)return;const i=+d.dataset.i,f=e.target.dataset.f,q=draft[i];if(!f)return;draftDirty=true;$('#qMsg').textContent='تعديلات غير محفوظة.';
@@ -934,7 +1018,7 @@ $('#qReset').onclick=async()=>{if(!(await ask('استعادة الأسئلة ا�
 $('#qSave').onclick=async()=>{const bad=draft.findIndex(q=>!q.q.trim()||q.o.some(o=>!String(o).trim()));
  if(bad>=0){$('#qMsg').innerHTML='<span class="err">السؤال '+(bad+1)+' ناقص: أكمل نصه وخياراته الأربعة.</span>';const d=document.querySelectorAll('.qed')[bad];d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(session.state==='running'||session.state==='paused'){if(!(await ask('المسابقة جارية الآن. حفظ الأسئلة لن يغيّر ما على الشاشة حتى إعادة فتحها. متابعة؟')))return}
- const clean=draft.map((q,i)=>({n:i+1,q:q.q.trim(),o:q.o.map(o=>String(o).trim()),a:q.a,ref:(q.ref||'').trim(),sec:(q.sec||'').trim()}));
+ const clean=draft.map((q,i)=>({n:i+1,q:q.q.trim(),o:q.o.map(o=>String(o).trim()),a:q.a,ref:(q.ref||'').trim(),sec:(q.sec||'').trim(),exp:(q.exp||'').trim()}));
  Q=clean;store.set('bank',Q);draftDirty=false;paintTimes();
  if(db){try{await db.doc('bank/main').set({qs:Q,at:Date.now()});$('#qMsg').innerHTML='<span class="ok">حُفظت '+Q.length+' سؤالا ووصلت لكل الأجهزة.</span>'}catch(er){$('#qMsg').innerHTML='<span class="err">حُفظت على هذا الجهاز فقط؛ تعذّر الحفظ المشترك.</span>'}}else $('#qMsg').textContent='حُفظت على هذا الجهاز.'};
 /* settings */
